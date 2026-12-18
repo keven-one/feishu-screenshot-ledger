@@ -143,6 +143,13 @@ final class RuleEngine {
         }
     }
 
+    // Enlarging an already split 便 glyph may reproduce 便使 at both scales.
+    // Ask for a smaller second reading before attempting any suffix repair.
+    static boolean mayOverlapSuffix(List<Draft> drafts) {
+        for (Draft row : drafts) if (row.shop.endsWith("便使利店")) return true;
+        return false;
+    }
+
     // A corrected 使利店 may overlap the final 便 of an OCR prefix. Never collapse brand-name repeats.
     private static boolean overlapsSuffix(Draft longer, Draft shorter) {
         if (!longer.repairedSuffix || !longer.shop.endsWith("便便利店")) return false;
@@ -209,6 +216,16 @@ final class RuleEngine {
                         && !y.shop.equals("商家未识别")
                         && (sharper || x.shop.equals("商家未识别"))) x.shop = y.shop;
                 x.review = true;
+                // A sharper reading can recover the order status and product category as well.
+                // Do not copy a different amount's category or replace a specific category.
+                if (x.shop.equals(y.shop)
+                        && !x.amount.isEmpty()
+                        && x.amount.equals(y.amount)
+                        && "支出".equals(x.flow)
+                        && x.flow.equals(y.flow)
+                        && ("购物".equals(x.category) || "其他".equals(x.category))
+                        && !y.category.isEmpty()
+                        && !"其他".equals(y.category)) x.category = y.category;
                 if (x.hint.isEmpty()) x.hint = "两次识别的店名不同，请核对";
             }
             if (!x.flow.equals(y.flow) || !x.category.equals(y.category)) x.review = true;

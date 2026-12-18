@@ -7,6 +7,8 @@
 - `ios/ScreenshotLedger.plist` 是未填写个人信息的完整快捷指令源文件。编辑时保留动作 UUID 和引用顺序。公开版的三个导入问题绑定到各自的「文本」，每个文本前紧挨一条注释。
 - `scripts/sync-rules.py` 从源文件中取本地文字解析动作，移除无关提示并缩短引用。安卓 `RuleEngine` 只解释自己的动作白名单，规则文件不含网络动作或账户信息。
 - 安卓 `MainActivity` 接收单张 `image/*` 的 `ACTION_SEND`，或者调用系统文件选择器。ML Kit 提取文字，按行与位置排序。多笔或读数可疑时会尝试另一个缩放比例。解析和网络操作在工作线程进行。页面重建时只恢复处理阶段的提示，避免重新处理上一次分享。
+- `LedgerTileService` 由系统绑定。Android 7+ 的下拉按钮和 Android 7.1+ 的动态应用快捷方式打开未导出的 `CaptureActivity`。应用在进入系统授权前说明整张截屏的用途，可关闭单笔直记。每次授权后等待面板收起，前台服务 `ProjectionService` 使用一次系统许可，取得第一张有效图像就释放虚拟显示、关闭读取器并停止投影。只有可见像素的 RGBA 字节全为零时才等待初始化，必要时在同一个虚拟显示上重新连接一次读取器，不延长授权。进入受保护的核对页后，用户可从最近任务返回。取消下一次截屏保留上次核对状态，成功取到新图后移除旧任务。没有后台轮询或无障碍服务。Android 6 禁用这三个组件。
+- `CapturePolicy` 只为主动截屏评估直记。两次独立读数需对应一笔相同的非零金额、店名、分类及方向，至少一次有明确支付成功提示或实付金额并附有已履约的状态。金额一致而店名不同时，可换第三种尺寸核对。金额冲突、多笔、锁屏、失焦、关闭直记和未连接时都不会自动提交。系统分享和选图始终走手动确认。
 - `ReceiptImage` 在内存中读取同一份图片。直立的长截图可按重叠区域分段识别，文字行按中心位置分配给对应区域，再单独生成整张压缩附件。处理尺寸受手机内存限制。旧版安卓使用 AndroidX ExifInterface 处理 JPEG 方向。
 - `LedgerConfig` 仅接受中国版飞书独立多维表格网址，去掉无关查询参数。`LedgerStore` 使用 Android Keystore 的 AES-GCM 密钥加密保存三个设置。`HttpsTransport` 使用固定的 HTTPS 接口域名，关闭重定向。用户输入的网址不会成为授权请求的目标。
 - `LedgerClient` 先上传一张 JPEG，再按选中明细逐条写入。同一批次中记录飞书已确认的行。`client_token` 使用图片和明细标识生成，部分失败时复用已上传附件，跳过已成功的原始索引。没有后台轮询、长期待发送队列或跨页面查重。进程终止时先在飞书确认结果。
@@ -43,9 +45,12 @@ python3 scripts/build-shortcut.py
 cd android
 ./gradlew :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintRelease
 ./gradlew :app:assembleDebug :app:assembleRelease
+./gradlew -PsplitAbi :app:assembleRelease
 ```
 
 Windows 使用 `gradlew.bat`。本地调试包使用独立的 `.dev` 包名。正式构建产物 `app/build/outputs/apk/release/app-release-unsigned.apk` 需要使用你自己的证书签名。只有与之前安装版本签名相同的 APK 才能直接覆盖升级。请勿把自己的签名文件放入仓库。
+
+发布时使用 `-PsplitAbi`。产物中的 `app-arm64-v8a-release-unsigned.apk` 只带 ARM64 识别库，`app-universal-release-unsigned.apk` 带四种架构。两者分别签名后发布。安装包压缩本地识别库，系统安装时解压对应架构。无需下载云端模型。
 
 在专用测试模拟器上运行设备测试。测试会清空 **调试包** 的配置，导入并清理合成图片，使用进程内模拟接口。无需真实飞书账号。全套图片测试需要 API 29 以上。
 

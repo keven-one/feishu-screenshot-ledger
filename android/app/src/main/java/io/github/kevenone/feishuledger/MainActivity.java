@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.*;
 
-public final class MainActivity extends Activity {
+public class MainActivity extends Activity {
     private static final int INK = 0xff152f2d,
             GREEN = 0xff006657,
             MUTED = 0xff4e6561,
@@ -53,9 +53,79 @@ public final class MainActivity extends Activity {
     private static final String GUIDE =
             "https://github.com/keven-one/feishu-screenshot-ledger/blob/main/docs/setup.md";
 
+    private boolean resumed;
+    private boolean uninterrupted;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+    }
+
+    @Override
+    protected void onPause() {
+        resumed = false;
+        uninterrupted = false;
+        super.onPause();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (!focused) uninterrupted = false;
+    }
+
+    final boolean foreground() {
+        KeyguardManager guard = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+        return resumed
+                && hasWindowFocus()
+                && !isFinishing()
+                && !isDestroyed()
+                && guard != null
+                && !guard.isKeyguardLocked();
+    }
+
+    // Only the non-exported activity overrides this. An ACTION_SEND or URL cannot request capture.
+    boolean startFrame() {
+        return false;
+    }
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        boolean restored =
+                saved != null
+                        || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)
+                                != 0;
+        if (!restored && startFrame()) return;
+        setupUi();
+        Intent i = getIntent();
+        // A restored Activity still carries the old SEND intent. It is not a new user share.
+        if (restored) {
+            int previous = saved == null ? IDLE : saved.getInt(STAGE, IDLE);
+            if (previous == CONFIRMED) home("上次已完成记账，可打开收支明细查看。");
+            else if (previous == SUBMITTED) home("上次可能只写入了部分明细，请先查看飞书流水，再补记缺少的订单。");
+            else if (previous == REVIEW || Intent.ACTION_SEND.equals(i.getAction()))
+                home("页面已重新打开，未再次读取原图。需要继续时请重新选图。");
+            else home(locked ? "无法读取本机配置，请重新连接飞书。" : "");
+            return;
+        }
+        if (Intent.ACTION_SEND.equals(i.getAction())
+                && i.getType() != null
+                && i.getType().startsWith("image/")) {
+            try {
+                Object in = i.getParcelableExtra(Intent.EXTRA_STREAM);
+                Uri src = in instanceof Uri ? (Uri) in : null;
+                if (src == null && i.getClipData() != null && i.getClipData().getItemCount() == 1)
+                    src = i.getClipData().getItemAt(0).getUri();
+                receive(src);
+            } catch (RuntimeException e) {
+                home("未取得这张截图，请从相册重新选择。");
+            }
+        } else home(locked ? "无法读取本机配置，请重新连接飞书。" : "");
+    }
+
+    private void setupUi() {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         getWindow().setStatusBarColor(BG);
@@ -86,30 +156,12 @@ public final class MainActivity extends Activity {
             getOnBackInvokedDispatcher()
                     .registerOnBackInvokedCallback(
                             android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
-        Intent i = getIntent();
-        // A restored Activity still carries the old SEND intent. It is not a new user share.
-        if (saved != null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) {
-            int previous = saved == null ? IDLE : saved.getInt(STAGE, IDLE);
-            if (previous == CONFIRMED) home("上次已完成记账，可打开收支明细查看。");
-            else if (previous == SUBMITTED) home("上次可能只写入了部分明细，请先查看飞书流水，再补记缺少的订单。");
-            else if (previous == REVIEW || Intent.ACTION_SEND.equals(i.getAction()))
-                home("页面已重新打开，未再次读取原图。需要继续时请重新选图。");
-            else home(locked ? "无法读取本机配置，请重新连接飞书。" : "");
-            return;
-        }
-        if (Intent.ACTION_SEND.equals(i.getAction())
-                && i.getType() != null
-                && i.getType().startsWith("image/")) {
-            try {
-                Object in = i.getParcelableExtra(Intent.EXTRA_STREAM);
-                Uri src = in instanceof Uri ? (Uri) in : null;
-                if (src == null && i.getClipData() != null && i.getClipData().getItemCount() == 1)
-                    src = i.getClipData().getItemAt(0).getUri();
-                receive(src);
-            } catch (RuntimeException e) {
-                home("未取得这张截图，请从相册重新选择。");
-            }
-        } else home(locked ? "无法读取本机配置，请重新连接飞书。" : "");
+    }
+
+    final void receiveCapture(Bitmap frame) {
+        if (scroll == null) setupUi();
+        uninterrupted = foreground();
+        recognize(null, frame);
     }
 
     @Override
@@ -117,6 +169,14 @@ public final class MainActivity extends Activity {
         // Retain only the stage. No URI, photo, entered text, order details or credential.
         out.putInt(STAGE, stage);
         super.onSaveInstanceState(out);
+    }
+
+    final boolean working() {
+        return busy;
+    }
+
+    final void refreshCaptureChoice() {
+        if (stage == IDLE && !editing && !busy && body != null) home("");
     }
 
     private void goBack() {
@@ -219,12 +279,35 @@ public final class MainActivity extends Activity {
         LinearLayout card = column();
         card.setPadding(dp(19), dp(20), dp(19), dp(20));
         bg(card, Color.WHITE, 17);
-        add(card, label("01   截下支付凭证或订单列表", 16, INK, true), 0);
-        add(card, label("02   点截图缩略图或相册的分享按钮", 16, INK, true), 17);
-        add(card, label("03   选「截图记账」，核对后记入飞书", 16, INK, true), 17);
+        if (Build.VERSION.SDK_INT >= 24) {
+            add(card, label("01   在下拉面板添加「截图记账」", 16, INK, true), 0);
+            add(card, label("02   停在付款页，下拉点它并允许截屏", 16, INK, true), 17);
+            add(
+                    card,
+                    label(
+                            CaptureSettings.direct(this) || !CaptureSettings.introduced(this)
+                                    ? "03   清晰单笔直记，多笔勾选后记账"
+                                    : "03   核对明细，点「记入飞书」",
+                            16,
+                            INK,
+                            true),
+                    17);
+        } else {
+            add(card, label("01   截下支付凭证或订单列表", 16, INK, true), 0);
+            add(card, label("02   点截图缩略图或相册的分享按钮", 16, INK, true), 17);
+            add(card, label("03   选「截图记账」，核对后记入飞书", 16, INK, true), 17);
+        }
         add(body, card, 24);
         if (config == null) add(body, button("连接飞书账本", true, v -> setup()), 21);
-        add(body, button("选择一张截图", config != null, v -> pick()), config == null ? 10 : 21);
+        if (Build.VERSION.SDK_INT >= 24)
+            add(
+                    body,
+                    button("下拉截屏设置", config != null, v -> CaptureSettings.show(this, null)),
+                    config == null ? 10 : 21);
+        add(
+                body,
+                button("选择一张截图", config != null && Build.VERSION.SDK_INT < 24, v -> pick()),
+                config == null || Build.VERSION.SDK_INT >= 24 ? 10 : 21);
         if (config != null) {
             add(body, button("打开收支明细", false, v -> open(config.url)), 10);
             add(body, button("账本设置", false, v -> setup()), 10);
@@ -232,7 +315,10 @@ public final class MainActivity extends Activity {
         add(
                 body,
                 label(
-                        "只读你选的图片。点「记入飞书」才向飞书上传明细和完整截图。Google ML Kit 在本机识别文字，并向 Google 发送性能和使用指标。",
+                        (Build.VERSION.SDK_INT >= 24
+                                        ? "可直接从相册或截图缩略图分享。分享和选图需手动提交。每笔附整张图，账本成员都可看到。"
+                                        : "只读你选的图片。点「记入飞书」才向飞书上传明细和完整截图。")
+                                + "Google ML Kit 在本机识别文字，并向 Google 发送性能和使用指标。",
                         14,
                         MUTED,
                         false),
@@ -482,6 +568,12 @@ public final class MainActivity extends Activity {
             home("没有取得可读图片。请用系统的分享按钮，或从相册重新选择。");
             return;
         }
+        recognize(uri, null);
+    }
+
+    private void recognize(Uri uri, Bitmap frame) {
+        boolean captured = frame != null;
+        boolean tryDirect = captured && config != null && CaptureSettings.direct(this);
         int job = ++ticket;
         stage = REVIEW;
         results = null;
@@ -492,9 +584,17 @@ public final class MainActivity extends Activity {
         add(body, new ProgressBar(this), 52);
         worker.execute(
                 () -> {
-                    try (ReceiptImage source = ReceiptImage.open(getContentResolver(), uri)) {
+                    try (ReceiptImage source =
+                            captured
+                                    ? ReceiptImage.fromCapture(frame)
+                                    : ReceiptImage.open(getContentResolver(), uri)) {
                         if (rules == null) rules = new RuleEngine(getAssets().open("rules.json"));
                         String text = source.recognize(ocr, 1f);
+                        if (captured && text.trim().isEmpty()) {
+                            message(job, "没有读到文字，页面可能禁止截屏。请换到可截图的订单详情页，或分享已有凭证。");
+                            return;
+                        }
+                        boolean clear = false;
                         List<RuleEngine.Draft> original;
                         try {
                             original = rules.parse(text);
@@ -503,16 +603,40 @@ public final class MainActivity extends Activity {
                             original.add(new RuleEngine.Draft("商家未识别", "", "其他", "支出", true));
                         }
                         List<RuleEngine.Draft> chosen = original;
-                        boolean reread = original.size() > 1 || text.contains("全部订单");
+                        boolean reread = captured || original.size() > 1 || text.contains("全部订单");
                         for (RuleEngine.Draft d : original)
                             if (d.amount.matches("[0-9]{3,}") || d.amount.isEmpty()) reread = true;
                         if (reread) {
-                            float scale = source.secondScale();
+                            float scale = captured ? source.captureScale() : source.secondScale();
+                            if (captured && RuleEngine.mayOverlapSuffix(original))
+                                scale = Math.min(.90f, scale);
                             try {
                                 String other = source.recognize(ocr, scale);
-                                chosen =
-                                        RuleEngine.reconcile(
-                                                original, rules.parse(other), scale > 1);
+                                List<RuleEngine.Draft> second = rules.parse(other);
+                                boolean matches =
+                                        tryDirect
+                                                && CapturePolicy.agrees(
+                                                        text, original, other, second);
+                                if (captured
+                                        && CapturePolicy.checkShop(text, original, other, second)) {
+                                    // Use a distinct, smaller scale to change character sampling.
+                                    String thirdText =
+                                            source.recognize(ocr, scale > 1f ? .78f : .92f);
+                                    List<RuleEngine.Draft> third = rules.parse(thirdText);
+                                    if (CapturePolicy.agrees(other, second, thirdText, third)) {
+                                        matches = tryDirect;
+                                        original = third;
+                                    } else if (CapturePolicy.agrees(
+                                            text, original, thirdText, third)) {
+                                        matches = tryDirect;
+                                        second = third;
+                                    }
+                                }
+                                chosen = RuleEngine.reconcile(original, second, scale > 1);
+                                clear =
+                                        matches
+                                                && chosen.get(0).hint.isEmpty()
+                                                && !chosen.get(0).repairedSuffix;
                             } catch (InterruptedException ex) {
                                 Thread.currentThread().interrupt();
                                 return;
@@ -523,6 +647,7 @@ public final class MainActivity extends Activity {
                                 }
                             }
                         } else for (RuleEngine.Draft d : original) RuleEngine.correctSuffix(d);
+                        final boolean verified = clear;
                         final List<RuleEngine.Draft> output = chosen;
                         ReceiptImage.Attachment photo = source.attachment();
                         final LedgerClient.Batch fresh = new LedgerClient.Batch(photo.jpeg);
@@ -532,7 +657,13 @@ public final class MainActivity extends Activity {
                                         batch = fresh;
                                         preview = photo.preview;
                                         results = output;
-                                        showResults();
+                                        if (CapturePolicy.shouldSend(
+                                                captured,
+                                                config != null,
+                                                CaptureSettings.direct(this),
+                                                uninterrupted && foreground(),
+                                                verified)) save();
+                                        else showResults();
                                     }
                                 });
                     } catch (ReceiptImage.TooLarge e) {

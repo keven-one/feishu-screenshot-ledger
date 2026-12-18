@@ -37,6 +37,11 @@ final class ReceiptImage implements AutoCloseable {
         }
     }
 
+    // The capture service transfers sole ownership, without a file or a Binder-sized payload.
+    static ReceiptImage fromCapture(Bitmap bitmap) {
+        return new ReceiptImage(bitmap, null);
+    }
+
     private ReceiptImage(Bitmap b, BitmapRegionDecoder r) {
         image = b;
         regions = r;
@@ -146,6 +151,11 @@ final class ReceiptImage implements AutoCloseable {
         Bitmap b = regions.decodeRegion(new Rect(0, top, width, bottom), o);
         if (b == null) throw new IOException();
         return b;
+    }
+
+    float captureScale() {
+        long scaledPixels = (long) (width * 1.18f) * (long) (height * 1.18f);
+        return scaledPixels <= Math.min(PIXELS, 5_600_000L) ? 1.18f : .80f;
     }
 
     float secondScale() {

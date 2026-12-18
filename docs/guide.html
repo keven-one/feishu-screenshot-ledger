@@ -32,6 +32,7 @@ li+li{margin-top:10px}
 li::marker{color:var(--forest);font-weight:660}
 b,strong{color:var(--ink)}
 section{border-bottom:1px solid var(--line);scroll-margin-top:8px}
+#android .buttons{margin-bottom:21px}
 .buttons{flex-wrap:wrap;margin-top:23px;gap:11px}
 .btn{display:inline-flex;justify-content:center;align-items:center;line-height:1.5;padding:12px 19px;min-height:48px;background:var(--forest);border-radius:11px;color:white;text-decoration:none;font-weight:620}
 .paper{position:relative;background:#fff;border:1px solid #e1eae5;padding:22px 26px 25px;font-size:16px;font-variant-numeric:tabular-nums;transform:rotate(1deg);box-shadow:0 10px 26px #193b2d12}
@@ -95,14 +96,21 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 14px;pa
 <p>记好后点「查看账单」用 Safari 打开飞书，点「完成」则直接关闭。iOS 18 无需另装通知应用。</p>
 <div class="buttons"><a class="btn" href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-iPhone.zip">下载 iPhone 安装包</a></div></div>
 <figure class="shortcut"><img src="images/ios-fields.png" alt="类似快捷指令编辑器的三项填写示意"></figure></section>
-<section id="android"><div><span class="phase">安卓系统分享</span><h2>截图后，分享到「截图记账」</h2>
-<ol><li>安装发布页的 APK。若系统提示来自未知来源，核对文件和校验值后按系统提示操作，保留安全扫描。</li>
-<li>点「连接飞书账本」。第一栏下的「ⓘ 去哪里获取授权码？」可点开。第二栏填自己的昵称。贴好流水表网址后点「检查并保存」，这里只读表头。</li>
-<li>截图后用系统分享发送一张图，或在应用内「选择一张截图」。点明细可改金额、商家和分类。全选框可联动每一笔。</li>
-<li>点「记入飞书」才会发送。完成后点「查看账单」或「完成」。</li></ol>
-<p>只试用本机识别时，可以直接选图。无需授权读取整个相册、无障碍服务或通知。</p>
-<div class="buttons"><a class="btn" href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk">下载安卓 APK</a></div></div>
-<figure><div class="pair"><img src="images/android-setup.png" alt="设置页可点开第一栏帮助，第二栏称呼可留空"><img src="images/android-review.png" alt="默认勾选两笔示例订单，可以逐笔修改"></div><figcaption>安卓应用界面，使用虚构的示例订单。</figcaption></figure></section>
+<section id="android"><div><span class="phase">安卓 · 首次设置</span><h2>在下拉面板加一个按钮</h2>
+<p>多数新手机可选 ARM64 小包。不确定机型或提示不兼容，就选通用包。两种包功能一致，均含离线中文识别库，安装时会解压。</p>
+<div class="buttons"><a class="btn" href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android-arm64-v8a.apk">ARM64 · 约 9.7 MB</a><a class="btn" href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk">通用包 · 约 22.3 MB</a></div>
+<ol><li>核对发布页的校验值，安装其中一个 APK，保留系统安全扫描。装过 1.0.0 可直接覆盖升级。</li>
+<li>点「连接飞书账本」。第一栏下的「ⓘ 去哪里获取授权码？」可点开。第二栏填称呼或留空，第三栏粘贴自己的流水表网址。点「检查并保存」只查表头。</li>
+<li>Android 7 起，点「下拉截屏设置」。可关闭「清晰单笔直接记入飞书」。Android 13 起点「添加按钮」并在系统窗口确认，较早系统点「保存」。</li>
+<li>下拉两次，点铅笔或「编辑」，把「截图记账」拖到第一页。未自动添加时也可以在编辑面板里找。</li></ol></div>
+<figure><img src="images/android-start.png" alt="付款页下拉后点截图记账，按系统提示允许截屏"><figcaption>应用只取一张图，随即停止截屏。按钮名称和授权窗口以手机为准。</figcaption></figure></section>
+<section id="android-use"><div><span class="phase">安卓 · 日常记账</span><h2>在付款页下拉记一笔</h2>
+<ol><li>保持订单全屏显示，收起通知和键盘，下拉点「截图记账」。按系统提示允许当次截屏，如有选择可选整个屏幕。旧系统若显示「不再提示」，建议不要勾选。取消就不记账。</li>
+<li>连接账本且开启直记时，有付款成功或履约信息的清晰单笔会自动发送明细和整张图。只显示实付款的结算页先核对。多笔、存疑或关闭直记时先核对。多笔默认全选，可取消勾选或点明细修改。核对后点「记入飞书」。</li>
+<li>出现「已记账」后，点「查看账单」或「完成」。</li></ol>
+<p><b>想用手势？</b> Android 7.1 起保存设置后，支持绑定应用快捷方式的机型可在系统手势中选「截当前屏记账」。请在付款页触发，直接从桌面点它会截到桌面。各品牌支持不同，不能保证背面三击。系统仍会要求截屏授权。</p>
+<p><b>也可分享或选图。</b> Android 6、已有截图或想先遮挡隐私时，点系统分享 →「截图记账」，也可以在应用内选图。这两种方式始终要点「记入飞书」。无需开放整个相册、无障碍服务或通知读取。</p></div>
+<figure><div class="pair"><img src="images/android-setup.png" alt="设置页可点开第一栏帮助，第二栏称呼可留空"><img src="images/android-review.png" alt="默认勾选两笔示例订单，可以逐笔修改"></div><figcaption>安卓设置和核对页，使用虚构订单。每笔都附完整截图，账本成员也能看到未勾选的内容。</figcaption></figure></section>
 <section id="share"><div><h2>一家人用同一本账</h2>
 <p>所有者在飞书里单独邀请家人。每人使用相同的流水表网址、各自的授权码和称呼。管理权限可能允许修改分享和权限，只授给信任的人。记账不强制安装飞书 App，查看账本时浏览器可能要求登录。</p>
 <p><strong>给朋友分享</strong>时只发空白安装包，让对方独立导入。换新账本时重新填写授权码和网址。</p>
@@ -112,6 +120,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 14px;pa
 <details><summary>只有两个「文本」，第三个网址填在哪里？</summary><p>已指定家庭账本的家用版只填授权码、称呼。想使用自己的账本请从本页下载公开版。更换整条指令前请确认仍能获取授权码，三击失效时再绑定一次。</p></details>
 <details><summary>提示 has no permission 或找不到插件</summary><p>核对账号、账本和管理权限。「可编辑」不一定能生成授权码。若组织关闭插件功能，请联系管理员。不要共用别人的授权码。</p></details>
 <details><summary>网址不通过，或查看后没找到新记录</summary><p>用电脑浏览器复制收支明细网址，暂不支持 /wiki/、分享短链、仪表盘和表单。如果登录后没跳到单条记录，查看收支明细最上面的新记录即可。</p></details>
+<details><summary>没有下拉按钮，或截出来是黑屏？</summary><p>先确认是 Android 7 及以上。下拉两次点编辑，把「截图记账」拖到常用区域。解锁并退出分屏。部分页面禁止截屏，应用不会绕过保护，请换到允许截图的订单详情或分享已有凭证。</p></details>
 <details><summary>长截图能用吗？金额好像少了小数点。</summary><p>安卓会分段读取长截图，保留一张完整附件。核对笔数、店名和金额，尤其注意大整数。点明细即可修改。太长时可以分屏截图，留意重叠的订单。</p></details>
 <details><summary>同一笔记过了，或网络中断了怎么办？</summary><p>程序只降低相同截图重试的重复风险。微信付款页和商城订单列表没有跨页面查重。检查最新流水，取消已记的订单，只补漏记部分。安卓保留当前页面时会标出失败或待核实的明细，跳过已确认成功的行。若系统回收了页面，应用会回到首页。先点「打开收支明细」查看，确认缺少的再记。</p></details>
 <details><summary>识别、权限与收费</summary><p>iPhone 使用系统文字识别，安卓内置 ML Kit 中文模型，后续用本地规则。识别可能出错。安卓 SDK 可能上报性能和使用指标。记账时将明细和整张截图直接发至飞书。项目无需付费模型，飞书容量和权限以所用版本为准。</p></details>

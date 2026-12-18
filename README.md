@@ -1,6 +1,6 @@
 # 截图记账
 
-截一张付款凭证或订单列表，把金额、商家、分类和整张压缩截图记进**你自己的飞书多维表格**。支持 iPhone 快捷指令和安卓系统分享。家人可共用一本，朋友各自导入。中文界面，无广告，无需 AI 账号、付费模型或自建服务器。
+截一张付款凭证或订单列表，把金额、商家、分类和整张压缩截图记进**你自己的飞书多维表格**。支持 iPhone 轻点背面、安卓下拉截屏和两端的系统分享。家人可共用一本，朋友各自导入。中文界面，无广告，无需 AI 账号、付费模型或自建服务器。
 
 [图文安装指南](docs/setup.md)　·　[下载最新版本](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest)　·　[隐私说明](PRIVACY.md)
 
@@ -10,7 +10,9 @@
 | --- | --- | --- |
 | 电脑上的飞书 | [空白账本 .base](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/FeishuLedger.base) | 用自己的账户打开「多维表格」，点「导入 Excel/在线表格」，导入为一份新文件。 |
 | iPhone | [中文安装包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-iPhone.zip) 或 [单条快捷指令](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger.shortcut) | 打开指令，填下方三项。绑定轻点背面三下，或从「照片」共享一张图。 |
-| 安卓 | [安卓 APK](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk) | 打开「连接飞书账本」，填好三项。截图后点分享，选择「截图记账」，核对后点「记入飞书」。 |
+| 安卓 | [ARM64 小包，约 9.7 MB](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android-arm64-v8a.apk) · [通用包，约 22.3 MB](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk) | 选一个安装。连接账本，点「下拉截屏设置」。在付款页下拉，点「截图记账」并按系统提示允许截屏。 |
+
+大多数近年的安卓手机可先选 ARM64，不确定架构或提示不兼容就选通用包。两种包都含离线中文识别库，安装时会解压。在未安装 Google Play 服务的原生 Android 13 模拟器上已通过断网识别测试。已装 1.0.0 的用户可直接覆盖升级，无需先卸载。
 
 **每个家庭只需要导入一次。** iPhone 和[安卓完整安装包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.zip)都附有空白账本。受邀家人可跳过导入，直接在同一本账上获取自己的授权码。
 
@@ -30,13 +32,15 @@
 
 | 功能 | iPhone | 安卓 |
 | --- | --- | --- |
-| 入口 | 轻点背面三下，或共享照片 | 系统分享，或在应用里选图 |
+| 入口 | 轻点背面三下，或共享照片 | Android 7 起可下拉截屏。Android 6 起支持分享或选图 |
 | 文字识别 | 系统「从图像提取文本」 | 随 APK 安装的 ML Kit 中文模型 |
-| 清晰单笔 | 可以直接写入 | 预览后点一次「记入飞书」 |
+| 清晰单笔 | 可以直接写入 | 下拉截屏可直记。分享和选图要点「记入飞书」 |
 | 多笔 | 默认勾选，可逐项取消，最多选 9 笔 | 默认勾选，可联动全选和逐项修改 |
 | 成功后 | 「查看账单」打开 Safari，或「完成」 | 「查看账单」打开系统链接，或「完成」 |
 
-识别在设备上执行。两端使用同一套基础文字规则，安卓另有两次读数核对。金额、商家和分类都可能读错。**每条记录附整张压缩图**，账本成员可看到图里没选的订单、地址等信息。需要时先遮挡，再从相册分享。
+**安卓怎么少点几下？** 在「下拉截屏设置」打开「清晰单笔直接记入飞书」，把「截图记账」拖到快捷设置第一页。按系统提示允许一次截屏即可。如果系统能给应用快捷方式绑定手势，可试选「截当前屏记账」。各品牌支持情况不同，无法统一保证背面三击。详见[安卓设置图解](docs/setup.md#android)。
+
+识别在设备上执行。两端使用同一套基础文字规则，安卓另有多次读数核对。金额、商家和分类都可能读错。**每条记录附整张压缩图**，账本成员可看到图里没选的订单、地址等信息。需要时先遮挡，再从相册分享。
 
 同一张图重试会复用按明细生成的请求编号，不能保证绝无重复。不会查询过往消费做跨页面查重。微信付款凭证已记过的订单，在购物列表里请手动取消勾选。网络中断时先看飞书，避免重记。
 

@@ -42,7 +42,10 @@ public final class DeviceTest {
     @After
     public void remove() throws Exception {
         if (sample != null) app.getContentResolver().delete(sample, null, null);
-        if (app.getPackageName().endsWith(".dev")) store.clear();
+        if (app.getPackageName().endsWith(".dev")) {
+            store.clear();
+            app.getSharedPreferences("capture", Context.MODE_PRIVATE).edit().clear().apply();
+        }
     }
 
     @Test
@@ -369,5 +372,134 @@ public final class DeviceTest {
                         assertNull(find(a, "正在读取截图"));
                     });
         }
+    }
+
+    private Bitmap fixture(String file) throws Exception {
+        try (InputStream in =
+                InstrumentationRegistry.getInstrumentation().getContext().getAssets().open(file)) {
+            return BitmapFactory.decodeStream(in);
+        }
+    }
+
+    private void enableDirect(boolean enabled) throws Exception {
+        store.write(LedgerConfig.from(CODE, "小林", URL));
+        app.getSharedPreferences("capture", Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("direct_single", enabled)
+                .apply();
+    }
+
+    private void focus(ActivityScenario<MainActivity> s) {
+        AtomicBoolean ready = new AtomicBoolean();
+        for (int i = 0; i < 75; i++) {
+            s.onActivity(a -> ready.set(a.foreground()));
+            if (ready.get()) return;
+            SystemClock.sleep(120);
+        }
+        fail("测试窗口未取得前台焦点");
+    }
+
+    @Test
+    public void explicitClearCaptureWritesOnePhotoAndOneRowThenNeverReplays() throws Exception {
+        Assume.assumeTrue(Build.VERSION.SDK_INT >= 24);
+        enableDirect(true);
+        for (String file : new String[] {"pay.png", "single.png"}) {
+            Local local = new Local();
+            Bitmap frame = fixture(file);
+            try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+                focus(s);
+                s.onActivity(
+                        a -> {
+                            a.client = new LedgerClient(local);
+                            a.receiveCapture(frame);
+                        });
+                waitFor(s, "已记账 1 笔");
+                assertEquals(1, local.photos.get());
+                assertEquals(1, local.rows.get());
+                assertEquals(1080, local.imageWidth);
+                assertEquals(1740, local.imageHeight);
+                s.onActivity(
+                        a -> assertNotNull(find(a, file.startsWith("pay") ? "青禾咖啡店" : "晴川文具专营店")));
+                s.recreate();
+                waitFor(s, "上次已完成");
+                assertEquals(1, local.photos.get());
+                assertEquals(1, local.rows.get());
+            }
+        }
+    }
+
+    @Test
+    public void captureRequiresReviewForMultiDisabledOrInterrupted() throws Exception {
+        Assume.assumeTrue(Build.VERSION.SDK_INT >= 24);
+        for (String mode : new String[] {"multi", "disabled", "interrupted"}) {
+            enableDirect(!mode.equals("disabled"));
+            Local fake = new Local();
+            boolean multiple = mode.equals("multi");
+            Bitmap frame = fixture(multiple ? "multi.png" : "single.png");
+            try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
+                focus(s);
+                s.onActivity(
+                        a -> {
+                            a.client = new LedgerClient(fake);
+                            a.receiveCapture(frame);
+                            if (mode.equals("interrupted")) {
+                                a.onWindowFocusChanged(false);
+                                a.onWindowFocusChanged(true);
+                            }
+                        });
+                waitFor(s, "核对明细");
+                assertEquals(0, fake.photos.get());
+                assertEquals(0, fake.rows.get());
+                s.onActivity(
+                        a -> {
+                            assertNotNull(find(a, multiple ? "已选 2 笔" : "已选 1 笔"));
+                            for (View v : all(a))
+                                if (v instanceof CheckBox) assertTrue(((CheckBox) v).isChecked());
+                            if (multiple) {
+                                click(a, "全选");
+                                assertNotNull(find(a, "已选 0 笔"));
+                                click(a, "全选");
+                                assertNotNull(find(a, "已选 2 笔"));
+                            }
+                        });
+            }
+        }
+    }
+
+    @Test
+    public void publicShareNeverGetsDirectCapturePrivileges() throws Exception {
+        Assume.assumeTrue(Build.VERSION.SDK_INT >= 29);
+        enableDirect(true);
+        Local local = new Local();
+        Intent i = share("pay.png").putExtra("direct_single", true).putExtra("capture", true);
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(i)) {
+            s.onActivity(a -> a.client = new LedgerClient(local));
+            waitFor(s, "核对明细");
+            assertEquals(0, local.photos.get());
+            assertEquals(0, local.rows.get());
+            s.onActivity(a -> click(a, "记入飞书"));
+            waitFor(s, "已记账 1 笔");
+            assertEquals(1, local.rows.get());
+        }
+    }
+
+    @Test
+    public void screenshotEntryPointsArePrivateAndBlankFramesRejected() throws Exception {
+        Assume.assumeTrue(Build.VERSION.SDK_INT >= 24);
+        android.content.pm.PackageManager pm = app.getPackageManager();
+        assertFalse(pm.getActivityInfo(new ComponentName(app, CaptureActivity.class), 0).exported);
+        assertFalse(pm.getServiceInfo(new ComponentName(app, ProjectionService.class), 0).exported);
+        assertEquals(
+                "android.permission.BIND_QUICK_SETTINGS_TILE",
+                pm.getServiceInfo(new ComponentName(app, LedgerTileService.class), 0).permission);
+        Bitmap raw = Bitmap.createBitmap(512, 768, Bitmap.Config.ARGB_8888);
+        raw.eraseColor(Color.BLACK);
+        assertTrue(ProjectionService.blank(raw));
+        raw.eraseColor(Color.WHITE);
+        assertTrue(ProjectionService.blank(raw));
+        raw.recycle();
+        Bitmap real = fixture("pay.png");
+        assertFalse(ProjectionService.blank(real));
+        real.recycle();
     }
 }

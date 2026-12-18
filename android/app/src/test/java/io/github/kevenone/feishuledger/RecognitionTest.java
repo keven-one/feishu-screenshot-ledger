@@ -163,4 +163,37 @@ public final class RecognitionTest {
         assertTrue(d.review && d.selected);
         assertFalse(engine.parse(screenshot.replace("1250", "125.00")).get(0).hint.contains("小数点"));
     }
+
+    @Test
+    public void aChangedMerchantUsesTheMoreSpecificCategoryForTheSameExpense() {
+        RuleEngine.Draft x = new RuleEngine.Draft("山水便梗利店", "12.50", "购物", "支出", false);
+        RuleEngine.Draft y = new RuleEngine.Draft("山水使利店", "12.50", "餐饮", "支出", false);
+        RuleEngine.reconcile(Collections.singletonList(x), Collections.singletonList(y), true);
+        assertEquals("山水便利店", x.shop);
+        assertEquals("餐饮", x.category);
+        assertTrue(x.review);
+        assertTrue(x.selected);
+        RuleEngine.Draft z = new RuleEngine.Draft("山水便梗利店", "12.50", "购物", "支出", false);
+        RuleEngine.Draft other = new RuleEngine.Draft("山水便利店", "125.00", "餐饮", "支出", false);
+        RuleEngine.reconcile(Collections.singletonList(z), Collections.singletonList(other), true);
+        assertEquals("购物", z.category);
+        assertTrue(z.review);
+    }
+
+    @Test
+    public void onlyPotentialOcrOverlapChangesSecondReadingSize() {
+        RuleEngine.Draft a = new RuleEngine.Draft("山泉便使利店", "12.50", "购物", "支出", false);
+        RuleEngine.Draft b = new RuleEngine.Draft("便便便利店", "18.00", "购物", "支出", false);
+        RuleEngine.Draft c = new RuleEngine.Draft("山泉使利店", "12.50", "购物", "支出", false);
+        assertTrue(RuleEngine.mayOverlapSuffix(Arrays.asList(b, a)));
+        assertFalse(RuleEngine.mayOverlapSuffix(Arrays.asList(b, c)));
+        List<RuleEngine.Draft> result =
+                RuleEngine.reconcile(
+                        Arrays.asList(b, a),
+                        Arrays.asList(new RuleEngine.Draft("便便便利店", "18.00", "购物", "支出", false), c),
+                        false);
+        assertEquals("便便便利店", result.get(0).shop);
+        assertEquals("山泉便利店", result.get(1).shop);
+        assertTrue(result.get(1).review && result.get(1).selected);
+    }
 }
