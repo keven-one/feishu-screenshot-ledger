@@ -1,0 +1,4 @@
+interface:
+  display_name: "安装截图记账"
+  short_description: "导入飞书空白账本和月报，指导填写 iPhone 与安卓的三项设置"
+  default_prompt: "请用 $setup-feishu-ledger 帮我配置截图记账。先介绍怎样导入空白模板，再解释授权码、记账人称呼和流水表网址。"

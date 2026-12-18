@@ -1,0 +1,236 @@
+package io.github.kevenone.feishuledger;
+
+import static org.junit.Assert.*;
+
+import android.content.*;
+import android.net.Uri;
+import android.os.*;
+import android.provider.MediaStore;
+import android.view.*;
+import android.widget.*;
+
+import androidx.test.core.app.ActivityScenario;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import org.json.*;
+import org.junit.*;
+import org.junit.runner.RunWith;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.atomic.*;
+
+@RunWith(AndroidJUnit4.class)
+public final class DeviceTest {
+    private static final String CODE = "pt-" + "Synthetic" + "Only1234567";
+    private static final String URL =
+            "https://demo.feishu.cn/base/ExampleOnly2026?table=tblExample&view=vewExample";
+    private final Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+    private final LedgerStore store = new LedgerStore(app);
+    private Uri sample;
+
+    @Before
+    public void clean() throws Exception {
+        assertTrue(app.getPackageName().endsWith(".dev"));
+        store.clear();
+    }
+
+    @After
+    public void remove() throws Exception {
+        if (sample != null) app.getContentResolver().delete(sample, null, null);
+        if (app.getPackageName().endsWith(".dev")) store.clear();
+    }
+
+    @Test
+    public void keyAndAddressEncryptedAtRest() throws Exception {
+        assertNull(store.read());
+        store.write(LedgerConfig.from(CODE, "小林", URL));
+        LedgerConfig data = new LedgerStore(app).read();
+        assertEquals("小林", data.member);
+        assertEquals(CODE, data.token);
+        assertEquals(URL, data.url);
+        for (Object v :
+                app.getSharedPreferences("ledger", Context.MODE_PRIVATE).getAll().values()) {
+            assertFalse(v.toString().contains(CODE));
+            assertFalse(v.toString().contains("小林"));
+            assertFalse(v.toString().contains(URL));
+        }
+        store.clear();
+        assertNull(store.read());
+    }
+
+    private static List<View> children(View v) {
+        List<View> all = new ArrayList<>();
+        all.add(v);
+        if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) all.addAll(children(vg.getChildAt(i)));
+        }
+        return all;
+    }
+
+    private static List<View> all(MainActivity a) {
+        return children(a.getWindow().getDecorView());
+    }
+
+    private static TextView find(MainActivity a, String name) {
+        for (View v : all(a))
+            if (v instanceof TextView && ((TextView) v).getText().toString().startsWith(name))
+                return (TextView) v;
+        return null;
+    }
+
+    private void waitFor(ActivityScenario<MainActivity> s, String title) {
+        long deadline = SystemClock.elapsedRealtime() + 48000;
+        AtomicBoolean found = new AtomicBoolean();
+        while (SystemClock.elapsedRealtime() < deadline) {
+            s.onActivity(a -> found.set(find(a, title) != null));
+            if (found.get()) return;
+            SystemClock.sleep(200);
+        }
+        fail("未到达页面 " + title);
+    }
+
+    private static void click(MainActivity a, String name) {
+        TextView v = find(a, name);
+        assertNotNull(name, v);
+        assertTrue(name, v.isEnabled());
+        if (v instanceof CompoundButton) {
+            CompoundButton box = (CompoundButton) v;
+            boolean initial = box.isChecked();
+            box.performClick();
+            assertNotEquals(name, initial, box.isChecked());
+        } else assertTrue(name, v.performClick());
+    }
+
+    private Intent share(String file) throws Exception {
+        if (Build.VERSION.SDK_INT < 29) throw new IllegalStateException();
+        ContentValues cv = new ContentValues();
+        cv.put(MediaStore.Images.Media.DISPLAY_NAME, "test-only-" + System.nanoTime() + ".png");
+        cv.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+        ContentResolver r = app.getContentResolver();
+        sample = r.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+        assertNotNull(sample);
+        try (InputStream in =
+                        InstrumentationRegistry.getInstrumentation()
+                                .getContext()
+                                .getAssets()
+                                .open(file);
+                OutputStream out = r.openOutputStream(sample)) {
+            byte[] part = new byte[8192];
+            int n;
+            while ((n = in.read(part)) > 0) out.write(part, 0, n);
+        }
+        return new Intent(app, MainActivity.class)
+                .setAction(Intent.ACTION_SEND)
+                .setDataAndType(sample, "image/png")
+                .putExtra(Intent.EXTRA_STREAM, sample)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    }
+
+    @Test
+    public void standaloneOcrAndDiscount() throws Exception {
+        Assume.assumeTrue(Build.VERSION.SDK_INT >= 29);
+        for (String[] row :
+                new String[][] {
+                    {"pay.png", "青禾咖啡店", "18.80"}, {"single.png", "晴川文具专营店", "26.90"}
+                }) {
+            try (ActivityScenario<MainActivity> s = ActivityScenario.launch(share(row[0]))) {
+                waitFor(s, "核对明细");
+                s.onActivity(
+                        a -> {
+                            assertNotNull(find(a, "已选 1 笔"));
+                            assertNotNull(find(a, row[1]));
+                            assertNotNull(find(a, "¥" + row[2]));
+                            assertNotNull(find(a, "连接飞书"));
+                        });
+            }
+            app.getContentResolver().delete(sample, null, null);
+            sample = null;
+        }
+    }
+
+    private static final class Local implements LedgerClient.Transport {
+        final AtomicInteger reads = new AtomicInteger(),
+                photos = new AtomicInteger(),
+                rows = new AtomicInteger();
+
+        public byte[] send(String method, String path, String type, byte[] body, String key)
+                throws IOException {
+            assertEquals(CODE, key);
+            String reply;
+            if (method.equals("GET")) {
+                reads.incrementAndGet();
+                reply =
+                        "{\"code\":0,\"data\":{\"items\":[{\"field_name\":\"商家\",\"type\":1},{\"field_name\":\"金额\",\"type\":2},{\"field_name\":\"分类\",\"type\":3},{\"field_name\":\"收支\",\"type\":3},{\"field_name\":\"成员\",\"type\":1},{\"field_name\":\"付款截图\",\"type\":17}]}}";
+            } else if (path.contains("/medias/")) {
+                assertTrue(body.length > 1000);
+                photos.incrementAndGet();
+                reply = "{\"code\":0,\"data\":{\"file_token\":\"testPicture\"}}";
+            } else {
+                int pos = rows.incrementAndGet();
+                if (pos == 2) throw new IOException("test timeout");
+                reply =
+                        "{\"code\":0,\"data\":{\"record\":{\"record_id\":\"recOnlyTest"
+                                + pos
+                                + "\"}}}";
+            }
+            return reply.getBytes(StandardCharsets.UTF_8);
+        }
+    }
+
+    @Test
+    public void firstShareSetupPreviewTickPartialSaveRetry() throws Exception {
+        Assume.assumeTrue(Build.VERSION.SDK_INT >= 29);
+        Local local = new Local();
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(share("multi.png"))) {
+            waitFor(s, "核对明细");
+            s.onActivity(
+                    a -> {
+                        a.client = new LedgerClient(local);
+                        assertNotNull(find(a, "已选 2 笔"));
+                        assertNotNull(find(a, "¥68.80"));
+                        assertNotNull(find(a, "¥12.50"));
+                        assertEquals(0, local.photos.get());
+                        click(a, "全选");
+                        assertNotNull(find(a, "已选 0 笔"));
+                        click(a, "全选");
+                        assertNotNull(find(a, "已选 2 笔"));
+                        click(a, "连接飞书");
+                        List<EditText> inputs = new ArrayList<>();
+                        for (View v : all(a)) if (v instanceof EditText) inputs.add((EditText) v);
+                        assertEquals(3, inputs.size());
+                        assertTrue(inputs.get(0).getHint().toString().contains("pt-"));
+                        assertTrue(inputs.get(1).getHint().toString().contains("小林"));
+                        inputs.get(0).setText(CODE);
+                        inputs.get(1).setText("小林");
+                        inputs.get(2).setText(URL);
+                        click(a, "检查并保存");
+                    });
+            waitFor(s, "记入飞书");
+            assertEquals(1, local.reads.get());
+            assertEquals(0, local.photos.get());
+            s.onActivity(a -> click(a, "记入飞书"));
+            waitFor(s, "已写入 1 笔");
+            s.onActivity(
+                    a -> {
+                        assertNotNull(find(a, "已选 1 笔"));
+                        click(a, "全选");
+                        assertNotNull(find(a, "已选 0 笔"));
+                        click(a, "全选");
+                        assertNotNull(find(a, "已选 1 笔"));
+                        click(a, "记入飞书");
+                    });
+            waitFor(s, "已记账 2 笔");
+            assertEquals(1, local.photos.get());
+            assertEquals(3, local.rows.get());
+            s.onActivity(
+                    a -> {
+                        assertNotNull(find(a, "查看账单"));
+                        assertNotNull(find(a, "完成"));
+                    });
+        }
+    }
+}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>截图记账 · 安装与使用指南</title>
+<style>
+:root{--ink:#152f2d;--muted:#45625a;--forest:#006657;--mist:#f1f6f3;--line:#d3e1db;--white:#fff;--amber:#804716}
+*{box-sizing:border-box}
+html{color:var(--ink);font:17px/1.8 "PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-wrap:anywhere}
+body,figure,p,h1,h2,h3,ol,ul{margin:0}
+body{background:white}
+main,footer,.top,header{width:min(94vw,990px);margin:auto;padding:0 18px}
+.top,.brand,nav,.buttons,.pair{display:flex;align-items:center;gap:18px}
+.top{justify-content:space-between;border-bottom:1px solid var(--line);padding-block:17px}
+.brand{gap:9px;font-size:18px;font-weight:680;white-space:nowrap}
+.badge{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--forest);color:white;font-weight:700}
+nav{gap:20px;font-weight:580;font-size:15px}
+a{color:var(--forest);text-decoration-thickness:1px;text-underline-offset:4px}
+nav a{text-decoration:none}
+a:focus-visible,summary:focus-visible{outline:3px solid #b37626;outline-offset:5px;border-radius:4px}
+a:hover{text-decoration:underline}
+header,section{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:44px;padding-block:49px}
+header{grid-template-columns:1.2fr .85fr;background:var(--mist);margin-top:23px;padding:44px 50px;border-radius:22px}
+h1{letter-spacing:-.04em;font-size:clamp(32px,4.3vw,45px);line-height:1.26;font-weight:730}
+h2{font-size:clamp(24px,3vw,29px);line-height:1.4;letter-spacing:-.025em;margin-bottom:15px}
+p{margin-top:12px;color:var(--muted)}
+ol,ul{padding-left:1.3em}
+li+li{margin-top:10px}
+li::marker{color:var(--forest);font-weight:660}
+b,strong{color:var(--ink)}
+section{border-bottom:1px solid var(--line);scroll-margin-top:8px}
+.buttons{flex-wrap:wrap;margin-top:23px;gap:11px}
+.btn{display:inline-flex;justify-content:center;align-items:center;line-height:1.5;padding:12px 19px;min-height:48px;background:var(--forest);border-radius:11px;color:white;text-decoration:none;font-weight:620}
+.paper{position:relative;background:#fff;border:1px solid #e1eae5;padding:22px 26px 25px;font-size:16px;font-variant-numeric:tabular-nums;transform:rotate(1deg);box-shadow:0 10px 26px #193b2d12}
+.paper:after{content:"";position:absolute;height:8px;bottom:-7px;left:0;right:0;background:linear-gradient(135deg,#fff 49%,transparent 50%) 0 0/14px 10px repeat-x,linear-gradient(225deg,#fff 49%,transparent 50%) 0 0/14px 10px repeat-x}
+.line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.total{margin:13px 0 3px;border-top:1px dashed #a8bfb3;padding-top:13px;color:var(--forest);font-weight:640}
+.total span:last-child{font-size:25px;line-height:1.2}
+.paper small,.caption,figcaption{color:var(--muted);font-size:14px}
+.paper .line+.line:not(.total){margin-top:11px}
+.paper .merchant:before{content:"✓";color:white;background:var(--forest);font-weight:700;display:inline-grid;place-items:center;font-size:11px;width:17px;height:17px;vertical-align:2px;border-radius:4px;margin-right:8px}
+.paper small{display:block;text-align:center;padding-bottom:12px;border-bottom:1px dashed #a8bfb3;margin-bottom:13px}
+figcaption{text-align:center;margin-top:10px}
+img{display:block;width:100%;height:auto;border-radius:12px}
+.shortcut{max-width:375px;margin-inline:auto}
+.pair{gap:10px;align-items:start;justify-content:center}
+.pair img{width:calc(50% - 5px);max-width:258px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--mist);border-radius:4px;padding:2px 4px;color:var(--forest)}
+.paper small,span.phase{font-weight:600;color:var(--forest)}
+span.phase{display:block;font-size:15px;margin-bottom:5px}
+.caution{color:var(--amber);background:#fff6e6;padding:10px 15px;border-radius:8px;line-height:1.68;font-size:15px}
+small{font-size:14px}
+#key{align-items:start}
+#key figure{display:grid;gap:13px}
+#faq{display:block}
+details{padding:14px 0;border-top:1px solid var(--line)}
+summary{font-size:17px;font-weight:600;color:var(--forest);cursor:pointer}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 14px;padding-block:20px 40px;font-size:14px;color:var(--muted)}
+@media(max-width:860px){header,section{gap:23px}header{padding:30px;grid-template-columns:1fr 1fr}.paper{padding-inline:18px}.pair{flex-direction:column;align-items:center}.pair img{width:100%;max-width:315px}}
+@media(max-width:705px){.top,header,main,footer{width:100%;padding-inline:20px}.top{flex-wrap:wrap;gap:8px}nav{gap:14px;flex-wrap:wrap;font-size:14px}header,section{display:flex;align-items:stretch;flex-direction:column;gap:25px;padding-block:30px}header{margin:0;border-radius:0}header p,li{font-size:16px}.paper{width:min(100%,350px);margin:auto;font-size:15px;transform:none}h1{font-size:32px}h2{font-size:24px}.buttons{margin-top:18px}.btn{font-size:16px}img{max-width:520px;margin:auto}.shortcut{width:min(100%,385px)}.phase{font-size:14px}#faq{display:block}.pair{gap:17px}.caution{font-size:14px}footer{font-size:13px}}
+@media(max-width:358px){header,main,.top,footer{padding-inline:15px}.paper{font-size:14px;padding:18px 14px}h1{font-size:29px}nav{gap:10px}.btn{padding-inline:14px}}
+@media print{header,section{break-inside:avoid;padding-block:16px}header{padding-inline:15px}nav,.buttons{display:none}*{box-shadow:none!important}body{font-size:13px}img{max-height:420px;object-fit:contain}.pair{flex-direction:row}.pair img{width:48%}}
+</style>
+</head>
+<body id="top">
+<div class="top"><div class="brand"><span class="badge">¥</span>截图记账</div>
+<nav aria-label="指南目录"><a href="#key">三项设置</a><a href="#iphone">iPhone</a><a href="#android">安卓</a><a href="#share">家人共享</a></nav></div>
+<header>
+<div><h1>把截图记进<br>自己的飞书账本</h1>
+<p>电脑导入一次，手机就能记。每笔保留整张截图，月报按入账时间更新。无需 AI 账号或自建服务。</p>
+<div class="buttons"><a class="btn" href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/FeishuLedger.base">下载空白账本</a><a href="#import">查看导入步骤</a></div></div>
+<div class="paper"><small>订单列表示例</small><div class="line"><span class="merchant">青禾服饰旗舰店</span><b>¥68.80</b></div><div class="line"><span class="merchant">云朵便利店</span><b>¥12.50</b></div><div class="line total"><span>已选 2 笔</span><span>¥81.30</span></div></div>
+</header>
+<main>
+<section id="import"><div><span class="phase">电脑上准备</span><h2>导入空白账本</h2>
+<ol><li>下载 <code>FeishuLedger.base</code>。如果安装包已含这个文件，直接使用即可。</li>
+<li>电脑登录自己的中国版飞书，进入「多维表格」主页，点<strong>导入 Excel/在线表格</strong>，选择这个文件。也可以点「上传文件」→「导入为多维表格」。</li>
+<li>导入到个人空间，新建一份。确认「家庭流水」为空，「月度报表」有 12 行，「收支看板」有 7 张图表。检查分享范围。</li></ol>
+<p class="caption">如果家人已经建好了账本，请接受邀请，直接从下一步开始。</p></div>
+<figure><img src="images/import.png" alt="从多维表格主页选择导入 Excel 或在线表格，再选下载的 .base"></figure></section>
+<section id="key"><div><span class="phase">在自己的设备上填写</span><h2>只有第一项是密钥</h2>
+<ol><li><strong>飞书授权码（Key）</strong><br>电脑打开这份账本，点右上角「拼图」→「自定义插件」→「获取授权码」。把 <code>pt-</code> 开头的整段粘到第一项。只有所有者或管理员可以生成。</li>
+<li><strong>记账人称呼（选填）</strong><br>填你在账本里想显示的名字，例如「小林」或「妈妈」，最多 20 个字。<b>留空沿用飞书显示名。</b>以后在第二项改称呼，只影响新记录。</li>
+<li><strong>流水表网址</strong><br>电脑浏览器打开「家庭流水」→「收支明细」，复制地址栏完整网址。须含 <code>/base/</code> 和 <code>table=tbl…</code>，建议保留 <code>view=vew…</code>。授权码和网址要来自同一份账本。</li></ol>
+<p class="caution">这里仅展示填写方法。切勿把授权码发给其他人、AI 或 GitHub。</p></div>
+<figure><img src="images/key.png" alt="获取授权码的位置示意"><img src="images/link.png" alt="收支明细视图与浏览器地址栏示意"></figure></section>
+<section id="iphone"><div><span class="phase">手机安装，任选一种</span><h2>iPhone 轻点背面三下</h2>
+<ol><li>在「文件」里打开 <b>截图记账.shortcut</b>。如果下载的是 ZIP，先点一次解压。</li>
+<li>添加时根据提示填好三项。以后想改，点快捷指令右上角「···」。每个「文本」上方都有黄色说明。第一项漏填时，运行指令可点「查看获取步骤」。</li>
+<li>「设置」→「辅助功能」→「触控」→「轻点背面」→「轻点三下」，选择「截图记账」。已有截图也能在「照片」中通过共享发送。</li>
+<li>清晰单笔可能直接记入。列表打开时默认全选，取消不需要的订单即可。一次最多选 9 笔。首次运行请核对系统取图和联网提示。</li></ol>
+<p>记好后点「查看账单」用 Safari 打开飞书，点「完成」则直接关闭。iOS 18 无需另装通知应用。</p>
+<div class="buttons"><a class="btn" href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-iPhone.zip">下载 iPhone 安装包</a></div></div>
+<figure class="shortcut"><img src="images/ios-fields.png" alt="类似快捷指令编辑器的三项填写示意"></figure></section>
+<section id="android"><div><span class="phase">安卓系统分享</span><h2>截图后，分享到「截图记账」</h2>
+<ol><li>安装发布页的 APK。若系统提示来自未知来源，核对文件和校验值后按系统提示操作，保留安全扫描。</li>
+<li>点「连接飞书账本」。第一栏下的「ⓘ 去哪里获取授权码？」可点开。第二栏填自己的昵称。贴好流水表网址后点「检查并保存」，这里只读表头。</li>
+<li>截图后用系统分享发送一张图，或在应用内「选择一张截图」。点明细可改金额、商家和分类。全选框可联动每一笔。</li>
+<li>点「记入飞书」才会发送。完成后点「查看账单」或「完成」。</li></ol>
+<p>只试用本机识别时，可以直接选图。无需授权读取整个相册、无障碍服务或通知。</p>
+<div class="buttons"><a class="btn" href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk">下载安卓 APK</a></div></div>
+<figure><div class="pair"><img src="images/android-setup.png" alt="设置页可点开第一栏帮助，第二栏称呼可留空"><img src="images/android-review.png" alt="默认勾选两笔示例订单，可以逐笔修改"></div><figcaption>安卓应用界面，使用虚构的示例订单。</figcaption></figure></section>
+<section id="share"><div><h2>一家人用同一本账</h2>
+<p>所有者在飞书里单独邀请家人。每人使用相同的流水表网址、各自的授权码和称呼。管理权限可能允许修改分享和权限，只授给信任的人。记账不强制安装飞书 App，查看账本时浏览器可能要求登录。</p>
+<p><strong>给朋友分享</strong>时只发空白安装包，让对方独立导入。换新账本时重新填写授权码和网址。</p>
+<p class="caution">每笔都附完整压缩截图。没勾选的订单、地址和其他屏幕内容也可能被账本成员看到。需要遮挡时请先处理图片再分享。</p></div>
+<figure><img src="images/month.png" alt="两笔消费合计 81.30 元的月报示意"><figcaption>按入账时间统计本月和前 11 个月。请保留月报的 12 行。</figcaption></figure></section>
+<section id="faq"><h2>排查问题</h2>
+<details><summary>只有两个「文本」，第三个网址填在哪里？</summary><p>已指定家庭账本的家用版只填授权码、称呼。想使用自己的账本请从本页下载公开版。更换整条指令前请确认仍能获取授权码，三击失效时再绑定一次。</p></details>
+<details><summary>提示 has no permission 或找不到插件</summary><p>核对账号、账本和管理权限。「可编辑」不一定能生成授权码。若组织关闭插件功能，请联系管理员。不要共用别人的授权码。</p></details>
+<details><summary>网址不通过，或查看后没找到新记录</summary><p>用电脑浏览器复制收支明细网址，暂不支持 /wiki/、分享短链、仪表盘和表单。如果登录后没跳到单条记录，查看收支明细最上面的新记录即可。</p></details>
+<details><summary>同一笔记过了，或网络中断了怎么办？</summary><p>程序只降低相同截图重试的重复风险。微信付款页和商城订单列表没有跨页面查重。检查最新流水，取消已记的订单，只补漏记部分。安卓保留当前页面会跳过已确认成功的行。</p></details>
+<details><summary>识别、权限与收费</summary><p>iPhone 使用系统文字识别，安卓内置 ML Kit 中文模型，后续用本地规则。识别可能出错。安卓 SDK 可能上报性能和使用指标。记账时将明细和整张截图直接发至飞书。项目无需付费模型，飞书容量和权限以所用版本为准。</p></details>
+<details><summary>如何保护授权码？</summary><p>iPhone 的授权码在快捷指令编辑器中可见，可能经 iCloud 同步。安卓在设备上加密保存。只分享未配置的版本。如有泄露，在飞书撤销或更新授权码，再修改第一项。</p></details>
+</section>
+</main>
+<footer><a href="#top">回到顶部</a><a href="https://github.com/keven-one/feishu-screenshot-ledger">GitHub 开源项目</a><a href="https://github.com/keven-one/feishu-screenshot-ledger/blob/main/PRIVACY.md">隐私说明</a></footer>
+</body></html>

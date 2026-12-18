@@ -1,0 +1,73 @@
+# 构建与测试
+
+普通用户使用[安装指南](setup.md)中的下载包即可。开发前请使用合成数据，切勿把已经填过授权码的指令、手机账单、签名私钥或真实飞书配置放到代码目录里。
+
+## 文件与数据流
+
+- `ios/ScreenshotLedger.plist` 是未填写个人信息的完整快捷指令源文件。编辑时保留动作 UUID 和引用顺序。公开版的三个导入问题绑定到各自的「文本」，每个文本前紧挨一条注释。
+- `scripts/sync-rules.py` 从源文件中取本地文字解析动作，移除无关提示并缩短引用。安卓 `RuleEngine` 只解释自己的动作白名单，规则文件不含网络动作或账户信息。
+- 安卓 `MainActivity` 接收单张 `image/*` 的 `ACTION_SEND`，或者调用系统文件选择器。ML Kit 提取文字，按行与位置排序。多笔或读数可疑时会尝试另一个缩放比例。解析和网络操作在工作线程进行。
+- `LedgerConfig` 仅接受中国版飞书独立多维表格网址，去掉无关查询参数。`LedgerStore` 使用 Android Keystore 的 AES-GCM 密钥加密保存三个设置。`HttpsTransport` 使用固定的 HTTPS 接口域名，关闭重定向。用户输入的网址不会成为授权请求的目标。
+- `LedgerClient` 先上传一张 JPEG，再按选中明细逐条写入。同一批次中记录飞书已确认的行。`client_token` 使用图片和明细标识生成，部分失败时复用已上传附件，跳过已成功的原始索引。没有后台轮询、长期待发送队列或跨页面查重。进程终止时先在飞书确认结果。
+- `template/FeishuLedger.base` 仅包含可导入的空白结构与月份参数。`skills/setup-feishu-ledger` 提供通过官方飞书 CLI 新建同等结构的可选途径，不接受用户已有表的链接作为写入目标。
+
+## 源码验证
+
+在仓库根目录使用 Python 3.9 或更新版本。以下脚本只依赖标准库。
+
+```sh
+python3 -m unittest discover -s tests
+python3 scripts/sync-rules.py --check
+python3 scripts/export-guide.py
+python3 skills/setup-feishu-ledger/scripts/create_ledger.py --plan
+```
+
+修改本地识别规则时，同时更新动作区间和对应测试，再运行 `python3 scripts/sync-rules.py` 生成安卓资源。修改后要确认没有把网络动作、密钥或账本设置放入该文件。
+
+## iPhone
+
+在有苹果「快捷指令」应用并能使用签名服务的 Mac 上执行。仅面向空白公开副本。脚本会调用苹果的 `shortcuts sign --mode anyone`，不会替换本机指令。
+
+```sh
+python3 scripts/build-shortcut.py
+```
+
+产物在 `build/截图记账.shortcut`。添加后的实际显示名称可能根据文件名变化，绑定轻点背面时选择刚导入的一条。若美化文案或插入注释，重新核对 `WFWorkflowImportQuestions` 的索引。不要在示例值或默认值中放入真实授权。
+
+## 安卓
+
+需要 JDK 17、Android SDK Platform 36、Build Tools 36.0.0。配置 `ANDROID_HOME` 或在不提交的 `android/local.properties` 设置 SDK 目录。Gradle Wrapper 校验指定发行包的 SHA-256。首次构建需要访问 Gradle、Google Maven 和 Maven Central。
+
+```sh
+cd android
+./gradlew :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintRelease
+./gradlew :app:assembleDebug :app:assembleRelease
+```
+
+Windows 使用 `gradlew.bat`。本地调试包使用独立的 `.dev` 包名。正式构建产物 `app/build/outputs/apk/release/app-release-unsigned.apk` 需要使用你自己的证书签名。只有与之前安装版本签名相同的 APK 才能直接覆盖升级。请勿把自己的签名文件放入仓库。
+
+在专用测试模拟器上运行设备测试。测试会清空 **调试包** 的配置，导入并清理合成图片，使用进程内模拟接口。无需真实飞书账号。全套图片测试需要 API 29 以上。
+
+```sh
+./gradlew :app:connectedDebugAndroidTest
+```
+
+## 飞书请求
+
+手机端使用本表的个人授权码。参考[飞书多维表格个人授权示例](https://github.com/Lark-Base-Team/lark-base-mcp-node-server)、[上传素材](https://open.feishu.cn/document/server-docs/docs/drive-v1/media/upload_all)和[新增记录](https://open.feishu.cn/document/server-docs/docs/bitable-v1/app-table-record/create)。
+
+| 操作 | 请求 |
+| --- | --- |
+| 安卓验证字段 | `GET /bitable/v1/apps/{app}/tables/{table}/fields?page_size=100` |
+| 附完整截图 | `POST /drive/v1/medias/upload_all`，使用 `bitable_image` 和当前多维表格标识 |
+| 逐条新增 | `POST /bitable/v1/apps/{app}/tables/{table}/records?client_token={uuid}` |
+
+接口前缀固定为 `https://base-api.feishu.cn/open-apis`。授权码只放进请求头。入账金额为 JSON 数值，分类、收支对应单选选项，成员可留空，付款截图为附件数组。收到成功状态和有效记录编号后才显示成功。
+
+## 版本发布
+
+1. 运行全部静态、模板和设备测试。检查源代码、发布包和 `.base` 解包后的所有层，确认没有真实成员、域名、令牌、个人截图、工作目录或智能体配置。
+2. 核对模板在独立个人空间可导入，检查流水为零、月份参数为 0 到 11、7 个图表的数据源均为副本。不要直接发布飞书原始导出文件，它可能带有人员或账本元数据。
+3. 生成未配置的苹果签名文件、离线图文指南、独立签名的安卓 APK、含模板的两个分平台 ZIP 和可选 Skill ZIP。用 `apksigner verify --verbose --print-certs` 核对 APK，并重新生成 `SHA256SUMS`。验证所有发布链接和下载内容。
+
+发布范围不包括在线飞书账本。无论谁部署项目，都应使用自己的副本和授权。

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="summary">已选 %1$d 笔　支出 ¥%2$s%3$s%4$s</string>
+</resources>

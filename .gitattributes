@@ -1,0 +1,10 @@
+* text=auto
+*.java text eol=lf
+*.py text eol=lf
+*.plist text eol=lf
+*.md text eol=lf
+*.png binary
+*.base binary
+*.jar binary
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
