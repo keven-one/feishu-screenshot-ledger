@@ -16,6 +16,16 @@ final class RuleEngine {
         String shop, amount, category, flow;
         boolean selected = true, review, repairedSuffix, signedDebit;
         String hint = "";
+        final List<String> amountOptions = new ArrayList<>();
+        boolean candidateOnly;
+
+        void offer(String value) {
+            if (value == null || !value.matches("[0-9]{1,8}(?:\\.[0-9]{1,2})?")) return;
+            java.math.BigDecimal number = new java.math.BigDecimal(value);
+            if (number.signum() <= 0) return;
+            String price = number.setScale(2).toPlainString();
+            if (!amountOptions.contains(price)) amountOptions.add(price);
+        }
 
         Draft(String s, String a, String c, String f, boolean r) {
             shop = s;
@@ -26,6 +36,8 @@ final class RuleEngine {
         }
     }
 
+    private static final Pattern ZERO_TOTAL =
+            Pattern.compile("(?:实付|应付|合计|总计|总价|支付金额)[款金额\\s:：¥￥]*0(?:\\.0{1,2})?(?![0-9.])");
     private final JSONObject[] args;
     private final String[] names;
     private final Pattern[] regex;
@@ -115,6 +127,26 @@ final class RuleEngine {
         }
         if (out.size() == 1) {
             Draft d = out.get(0);
+            // A single-choice amount menu represents alternatives for one row, never separate
+            // orders.
+            String candidates = plain(run.vars.get("候选金额"));
+            if (!candidates.isEmpty()) {
+                for (String n : candidates.split("\n")) d.offer(n);
+                d.review = true;
+                // A previously parsed amount can still corroborate another scale. A new
+                // fallback candidate by itself must never provide that evidence.
+                d.candidateOnly =
+                        d.amountOptions.size() != 1 || !d.amountOptions.contains(d.amount);
+                if (d.amountOptions.size() == 1 && !ZERO_TOTAL.matcher(ocr).find()) {
+                    String only = d.amountOptions.get(0);
+                    if (!d.amount.matches("[0-9]{3,8}") || !(d.amount + ".00").equals(only))
+                        d.amount = only;
+                } else if (d.amountOptions.size() > 1 || ZERO_TOTAL.matcher(ocr).find()) {
+                    d.amount = "";
+                }
+                if (d.amount.isEmpty()) d.hint = "点选要记的金额，留意原价和优惠";
+                else if (d.candidateOnly) d.hint = "已填入候选金额，请核对";
+            }
             d.signedDebit = !d.amount.isEmpty() && d.amount.equals(plain(run.vars.get("账单扣款")));
             if (plain(run.vars.get("候选明细")).contains("【核对·未结账】")) {
                 d.review = true;
@@ -200,6 +232,13 @@ final class RuleEngine {
                 x.hint = "两次识别的订单对应不上，请比对原图";
                 continue;
             }
+            boolean hasOptions = !x.amountOptions.isEmpty() || !y.amountOptions.isEmpty();
+            if (hasOptions) {
+                x.review = true;
+                x.offer(x.amount);
+                for (String choice : y.amountOptions) x.offer(choice);
+                x.offer(y.amount);
+            }
             if (x.amount.isEmpty() && !y.amount.isEmpty()) {
                 x.amount = y.amount;
                 x.review = true;
@@ -212,11 +251,17 @@ final class RuleEngine {
                                     .compareTo(new java.math.BigDecimal(y.amount))
                             != 0) {
                 String first = x.amount, second = y.amount;
+                x.offer(first);
+                x.offer(second);
                 x.review = true;
                 if (!first.contains(".")
                         && second.contains(".")
                         && second.replace(".", "").equals(first)) x.amount = second;
                 x.hint = "读数有差异　¥" + first + " / ¥" + second;
+            }
+            if (hasOptions && x.amountOptions.size() > 1) {
+                x.amount = "";
+                x.hint = "点选要记的金额，留意原价和优惠";
             }
             if (!x.shop.equals(y.shop)) {
                 if (overlapsSuffix(x, y)) x.shop = y.shop;

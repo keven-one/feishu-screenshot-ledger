@@ -136,11 +136,33 @@ class WorkflowTests(unittest.TestCase):
             params_next["WFInput"]["Value"]["OutputUUID"], graph[ask][1]["UUID"]
         )
 
+    def test_both_amount_fallbacks_offer_single_choice_and_cancel(self):
+        menus = [
+            i
+            for i, p in enumerate(params)
+            if names[i] == "gettext"
+            and "手动输入\n取消，不记这笔" in p["WFTextActionText"]["Value"]["string"]
+        ]
+        self.assertEqual(len(menus), 2)
+        for i in menus:
+            self.assertEqual(names[i + 1 : i + 4], ["text.split", "choosefromlist", "setvariable"])
+            self.assertEqual(params[i + 1]["WFTextSeparator"], "New Lines")
+            self.assertFalse(params[i + 2]["WFChooseFromListActionSelectMultiple"])
+            self.assertEqual(params[i + 3]["WFVariableName"], "金额选项")
+            self.assertEqual(params[i + 3]["WFInput"]["Value"]["OutputUUID"], params[i + 2]["UUID"])
+            pattern = params[i + 4]["WFMatchTextPattern"].replace(r"\z", r"\Z")
+            for accepted in ("0.01", "12.50", "1234.00", "手动输入"):
+                self.assertRegex(accepted, pattern)
+            for rejected in ("", "取消，不记这笔", "0.00", "12.50\n18.00"):
+                self.assertNotRegex(rejected, pattern)
+            self.assertEqual(names[i + 5 : i + 7], ["conditional", "exit"])
+            self.assertEqual(params[i + 5]["WFCondition"], 101)
+
     def test_android_rules_are_data_only(self):
         data = (ROOT / "android/app/src/main/assets/rules.json").read_text(
             encoding="utf8"
         )
-        self.assertEqual(len(json.loads(data)), 805)
+        self.assertEqual(len(json.loads(data)), 853)
         self.assertNotRegex(
             data, r"downloadurl|WFURL|file_token|base-api\.feishu\.cn|Authorization"
         )

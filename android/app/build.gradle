@@ -7,8 +7,8 @@ android {
         minSdk 23
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         targetSdk 36
-        versionCode 3
-        versionName '1.1.1'
+        versionCode 4
+        versionName '1.1.2'
     }
     // Leave local development and connected tests on a single universal APK.
     if (project.hasProperty('splitAbi')) {

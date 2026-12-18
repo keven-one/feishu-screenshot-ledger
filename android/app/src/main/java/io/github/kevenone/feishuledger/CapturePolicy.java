@@ -37,6 +37,8 @@ final class CapturePolicy {
 
     private static boolean matches(String s, RuleEngine.Draft d, boolean requireStatus) {
         if (!d.selected
+                || d.candidateOnly
+                || d.amountOptions.size() > 1
                 || d.repairedSuffix
                 || !d.hint.isEmpty()
                 || !LedgerClient.valid(d)

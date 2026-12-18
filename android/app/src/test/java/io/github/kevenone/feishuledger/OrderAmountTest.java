@@ -58,6 +58,49 @@ public final class OrderAmountTest {
     }
 
     @Test
+    public void diningTotalAfterTheCountOutranksAnUnmarkedDishOrBadge() throws Exception {
+        for (String block :
+                new String[] {
+                    "时蔬\n28.00\n共4件\n76.50",
+                    "时蔬\n28.00\n共4件 合计 y76.50",
+                    "时蔬\n28.00\n共4件\n¥76.50",
+                    "时蔬\n28.00\n共4件\n合计：￥76.5",
+                    "•\n4\n共4件\n76.50",
+                    "y\n4\n共4件\n76.50",
+                    "·\n4\n共4份  总计 ¥76.50",
+                    "·\n76.5\n共4件"
+                }) {
+            String text = DINING + block + "\n去结账";
+            RuleEngine.Draft d = single(text);
+            assertEquals(block, "76.50", d.amount);
+            assertEquals(STORE, d.shop);
+            assertTrue(d.review);
+            assertTrue(d.hint.contains("结账"));
+            assertFalse(CapturePolicy.clearSingle(text, Collections.singletonList(d)));
+        }
+    }
+
+    @Test
+    public void cartBulletsAndConflictingPricesNeverPreselectTheQuantityOrBareDish()
+            throws Exception {
+        for (String block :
+                new String[] {
+                    "•\n4\n共4件",
+                    "y\n4\n共4件",
+                    "·\n4\n共4份",
+                    "时蔬\n28.00\n共4件\n76.50\n其他菜品\n8.50",
+                    "时蔬\n28.00\n共4件 合计 0.00",
+                    "时蔬\n28.00\n共4件\n已优惠 5.00"
+                }) {
+            String text = DINING + block + "\n去结账";
+            RuleEngine.Draft d = single(text);
+            assertTrue(block, d.review);
+            assertTrue(block, d.amount.isEmpty());
+            assertFalse(CapturePolicy.clearSingle(text, Collections.singletonList(d)));
+        }
+    }
+
+    @Test
     public void detailedPaymentUsesDebitBeforeListPriceAndDiscount() throws Exception {
         for (String price : new String[] {"-86.60", "−86.60", "－ ￥86.60", "— 86.60", "-\n86.60"}) {
             String text =

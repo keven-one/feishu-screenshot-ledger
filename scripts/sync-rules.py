@@ -79,7 +79,7 @@ def extract():
     ]
     names = [a["WFWorkflowActionIdentifier"].split("actions.")[1] for a in actions]
     start = names.index("extracttextfromimage")
-    end = start + 805
+    end = start + 853
     if names[end] != "gettext" or "本次识别结果" not in str(actions[end]):
         raise SystemExit("识别区间已变化，请重新核对边界。")
     graph = []
@@ -130,6 +130,6 @@ if __name__ == "__main__":
     if args.check:
         if not DEST.is_file() or DEST.read_bytes() != data:
             raise SystemExit("安卓识别规则需要重新生成。")
-        print("两个客户端的 805 个识别动作相同。")
+        print("两个客户端的 853 个识别动作相同。")
     else:
         DEST.write_bytes(data)

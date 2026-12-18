@@ -779,11 +779,19 @@ public class MainActivity extends Activity {
                         5);
             if (!done && !d.hint.isEmpty()) add(center, label(d.hint, 12, 0xff99511e, false), 5);
             card.addView(center, new LinearLayout.LayoutParams(0, -2, 1));
-            TextView a = label(d.amount.isEmpty() ? "补金额" : "¥" + d.amount, 18, GREEN, true);
+            TextView a =
+                    label(
+                            d.amount.isEmpty()
+                                    ? (d.amountOptions.isEmpty() ? "补金额" : "选金额")
+                                    : "¥" + d.amount,
+                            18,
+                            GREEN,
+                            true);
             a.setPadding(dp(7), 0, 0, 0);
             card.addView(a);
-            if (!done) card.setOnClickListener(v -> edit(d));
+            if (!done) card.setOnClickListener(v -> openDraft(d));
             add(body, card, 10);
+            if (!done && !d.amountOptions.isEmpty()) addAmounts(d);
         }
         summary = label("", 17, INK, true);
         add(body, summary, 21);
@@ -810,6 +818,72 @@ public class MainActivity extends Activity {
         if (config != null) add(body, button("账本设置", false, v -> setup()), 10);
         add(body, button("重新选图", false, v -> pick()), 10);
         add(body, label("同一笔消费若从不同页面记过，请取消勾选。", 13, MUTED, false), 15);
+    }
+
+    private void chooseAmount(RuleEngine.Draft d, String price) {
+        if (!d.amountOptions.contains(price) || busy) return;
+        d.amount = price;
+        d.selected = true;
+        if (d.hint.startsWith("点选要记的金额") || d.hint.startsWith("已填入候选金额")) d.hint = "";
+        showResults();
+    }
+
+    private void openDraft(RuleEngine.Draft d) {
+        if (d.amount.isEmpty() && !d.amountOptions.isEmpty()) amountDialog(d);
+        else edit(d);
+    }
+
+    private void amountDialog(RuleEngine.Draft d) {
+        int count = d.amountOptions.size();
+        String[] items = new String[count + 1];
+        for (int i = 0; i < count; i++) items[i] = "¥" + d.amountOptions.get(i);
+        items[count] = "手动输入";
+        AlertDialog dialog =
+                new AlertDialog.Builder(this)
+                        .setTitle("选择要记的金额")
+                        .setItems(
+                                items,
+                                (ignored, i) -> {
+                                    if (i == count) edit(d);
+                                    else chooseAmount(d, d.amountOptions.get(i));
+                                })
+                        .setNegativeButton("取消", null)
+                        .create();
+        if (dialog.getWindow() != null)
+            dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        dialog.show();
+    }
+
+    // Keep the first choices in view. A long receipt can still open the full list.
+    private void addAmounts(RuleEngine.Draft d) {
+        int count = d.amountOptions.size();
+        boolean more = count > 5;
+        int prices = more ? 4 : count;
+        int total = prices + (more ? 2 : 1);
+        LinearLayout line = null;
+        for (int i = 0; i < total; i++) {
+            if (i % 2 == 0) {
+                line = row();
+                add(body, line, 6);
+            }
+            TextView choice;
+            if (i < prices) {
+                String price = d.amountOptions.get(i);
+                boolean chosen =
+                        !d.amount.isEmpty()
+                                && new BigDecimal(price).compareTo(new BigDecimal(d.amount)) == 0;
+                choice = button("¥" + price, chosen, v -> chooseAmount(d, price));
+                choice.setSelected(chosen);
+                choice.setContentDescription((chosen ? "已选金额 " : "选择金额 ") + price + " 元");
+            } else if (i == total - 1) {
+                choice = button("手动输入", false, v -> edit(d));
+            } else {
+                choice = button("全部 " + count + " 个金额", false, v -> amountDialog(d));
+            }
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
+            if (i % 2 != 0) p.leftMargin = dp(6);
+            line.addView(choice, p);
+        }
     }
 
     private void refresh() {
@@ -849,7 +923,7 @@ public class MainActivity extends Activity {
         if (busy || config == null || batch == null) return;
         for (RuleEngine.Draft d : results)
             if (d.selected && !LedgerClient.valid(d)) {
-                edit(d);
+                openDraft(d);
                 return;
             }
         int job = ++ticket;
@@ -950,6 +1024,7 @@ public class MainActivity extends Activity {
                             d.category = (String) cat.getSelectedItem();
                             d.flow = cat.getSelectedItemPosition() >= 10 ? "收入" : "支出";
                             d.review = false;
+                            d.amountOptions.clear();
                             d.hint = "";
                             d.selected = true;
                             alert.dismiss();

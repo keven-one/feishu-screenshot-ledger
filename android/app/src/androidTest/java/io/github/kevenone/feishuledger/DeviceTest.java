@@ -122,9 +122,24 @@ public final class DeviceTest {
                         InstrumentationRegistry.getInstrumentation()
                                 .getContext()
                                 .getAssets()
-                                .open(file.equals("long") ? "multi.png" : file);
+                                .open(
+                                        file.equals("long") || file.equals("prices")
+                                                ? "multi.png"
+                                                : file);
                 OutputStream out = r.openOutputStream(sample)) {
-            if (file.equals("long")) {
+            if (file.equals("prices")) {
+                Bitmap page = Bitmap.createBitmap(1080, 1800, Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(page);
+                canvas.drawColor(Color.WHITE);
+                Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                paint.setColor(Color.BLACK);
+                paint.setTextSize(76);
+                String[] lines = {"青禾小馆", "午餐 12.50", "晚餐 36.00", "点心 18.00"};
+                for (int i = 0; i < lines.length; i++)
+                    canvas.drawText(lines[i], 90, 240 + i * 190, paint);
+                assertTrue(page.compress(Bitmap.CompressFormat.PNG, 100, out));
+                page.recycle();
+            } else if (file.equals("long")) {
                 Bitmap sampleImage = BitmapFactory.decodeStream(in);
                 Bitmap page = Bitmap.createBitmap(1080, 10000, Bitmap.Config.RGB_565);
                 Canvas canvas = new Canvas(page);
@@ -170,6 +185,25 @@ public final class DeviceTest {
             }
             app.getContentResolver().delete(sample, null, null);
             sample = null;
+        }
+    }
+
+    @Test
+    public void chooseReadPriceWithoutTypingOrSubmitting() throws Exception {
+        Assume.assumeTrue(Build.VERSION.SDK_INT >= 29);
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(share("prices"))) {
+            waitFor(s, "核对明细");
+            s.onActivity(
+                    a -> {
+                        assertNotNull(find(a, "手动输入"));
+                        assertNotNull(find(a, "已选 1 笔"));
+                        assertNotNull(find(a, "¥12.50"));
+                        click(a, "¥36.00");
+                        assertTrue(find(a, "已选 1 笔").getText().toString().contains("36.00"));
+                        click(a, "¥18.00");
+                        assertTrue(find(a, "已选 1 笔").getText().toString().contains("18.00"));
+                        assertNotNull(find(a, "连接飞书"));
+                    });
         }
     }
 
