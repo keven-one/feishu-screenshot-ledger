@@ -93,20 +93,21 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 14px;pa
 <li>添加时根据提示填好三项。以后想改，点快捷指令右上角「···」。每个「文本」上方都有黄色说明。第一项漏填时，运行指令可点「查看获取步骤」。</li>
 <li>「设置」→「辅助功能」→「触控」→「轻点背面」→「轻点三下」，选择「截图记账」。已有截图也能在「照片」中通过共享发送。</li>
 <li>清晰单笔可能直接记入。列表打开时默认全选，取消不需要的订单即可。一次最多选 9 笔。首次运行请核对系统取图和联网提示。</li></ol>
-<p>记好后点「查看账单」用 Safari 打开飞书，点「完成」则直接关闭。iOS 18 无需另装通知应用。</p>
+<p><strong>同一餐选一张图。</strong> 还在就餐时，识别到的唯一餐费会标明「未结账」并默认勾选。想记最终金额，就等微信支付成功后再截图。比如原价 88.60 元、优惠 2 元，账单扣款 86.60 元就记 86.60 元。不同截图不会自动合并。</p>
+<p>替换旧版后检查「轻点三下」是否仍选中「截图记账」。记好后点「查看账单」用 Safari 打开飞书，点「完成」则直接关闭。iOS 18 无需另装通知应用。</p>
 <div class="buttons"><a class="btn" href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-iPhone.zip">下载 iPhone 安装包</a></div></div>
 <figure class="shortcut"><img src="images/ios-fields.png" alt="类似快捷指令编辑器的三项填写示意"></figure></section>
 <section id="android"><div><span class="phase">安卓 · 首次设置</span><h2>在下拉面板加一个按钮</h2>
 <p>多数新手机可选 ARM64 小包。不确定机型或提示不兼容，就选通用包。两种包功能一致，均含离线中文识别库，安装时会解压。</p>
 <div class="buttons"><a class="btn" href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android-arm64-v8a.apk">ARM64 · 约 9.7 MB</a><a class="btn" href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk">通用包 · 约 22.3 MB</a></div>
-<ol><li>核对发布页的校验值，安装其中一个 APK，保留系统安全扫描。装过 1.0.0 可直接覆盖升级。</li>
+<ol><li>核对发布页的校验值，安装其中一个 APK，保留系统安全扫描。已安装旧版正式包可直接覆盖升级。</li>
 <li>点「连接飞书账本」。第一栏下的「ⓘ 去哪里获取授权码？」可点开。第二栏填称呼或留空，第三栏粘贴自己的流水表网址。点「检查并保存」只查表头。</li>
 <li>Android 7 起，点「下拉截屏设置」。可关闭「清晰单笔直接记入飞书」。Android 13 起点「添加按钮」并在系统窗口确认，较早系统点「保存」。</li>
 <li>下拉两次，点铅笔或「编辑」，把「截图记账」拖到第一页。未自动添加时也可以在编辑面板里找。</li></ol></div>
 <figure><img src="images/android-start.png" alt="付款页下拉后点截图记账，按系统提示允许截屏"><figcaption>应用只取一张图，随即停止截屏。按钮名称和授权窗口以手机为准。</figcaption></figure></section>
 <section id="android-use"><div><span class="phase">安卓 · 日常记账</span><h2>在付款页下拉记一笔</h2>
 <ol><li>保持订单全屏显示，收起通知和键盘，下拉点「截图记账」。按系统提示允许当次截屏，如有选择可选整个屏幕。旧系统若显示「不再提示」，建议不要勾选。取消就不记账。</li>
-<li>连接账本且开启直记时，有付款成功或履约信息的清晰单笔会自动发送明细和整张图。只显示实付款的结算页先核对。多笔、存疑或关闭直记时先核对。多笔默认全选，可取消勾选或点明细修改。核对后点「记入飞书」。</li>
+<li>连接账本且开启直记时，有付款成功或履约信息的清晰单笔会自动发送明细和整张图。只显示实付款的结算页先核对。点餐中的单笔会预填餐费并提示未结账。同一餐只记一次。多笔、存疑或关闭直记时先核对。多笔默认全选，可取消勾选或点明细修改。核对后点「记入飞书」。</li>
 <li>出现「已记账」后，点「查看账单」或「完成」。</li></ol>
 <p><b>想用手势？</b> Android 7.1 起保存设置后，支持绑定应用快捷方式的机型可在系统手势中选「截当前屏记账」。请在付款页触发，直接从桌面点它会截到桌面。各品牌支持不同，不能保证背面三击。系统仍会要求截屏授权。</p>
 <p><b>也可分享或选图。</b> Android 6、已有截图或想先遮挡隐私时，点系统分享 →「截图记账」，也可以在应用内选图。这两种方式始终要点「记入飞书」。无需开放整个相册、无障碍服务或通知读取。</p></div>

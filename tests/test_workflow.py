@@ -140,7 +140,7 @@ class WorkflowTests(unittest.TestCase):
         data = (ROOT / "android/app/src/main/assets/rules.json").read_text(
             encoding="utf8"
         )
-        self.assertEqual(len(json.loads(data)), 776)
+        self.assertEqual(len(json.loads(data)), 805)
         self.assertNotRegex(
             data, r"downloadurl|WFURL|file_token|base-api\.feishu\.cn|Authorization"
         )

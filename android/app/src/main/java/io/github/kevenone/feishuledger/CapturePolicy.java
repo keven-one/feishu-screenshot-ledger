@@ -11,7 +11,7 @@ final class CapturePolicy {
 
     private static final Pattern RISK =
             Pattern.compile(
-                    "提交订单|立即支付|去支付|去付款|等待买家付款|待买家付款|等待支付|等待付款|确认下单|立即下单|还需支付|待付金额|支付超时|付款超时|已关闭|退款处理中|退款已到账|退货退款中|支付未完成|支付倒计时|支付剩余时间|待付款|待支付|待收款|未支付|未付款|未完成|支付中|支付失败|付款失败|交易失败|交易关闭|交易取消|已取消|退款成功|已退款|退款中|退款金额|退回成功|部分退款|退款完成|退款到账|退货中|全部订单|订单列表|账单列表|验证码|请输入密码|支付密码|登录密码|确认支付|确认付款|美元|港币|港元|日元|欧元|英镑|[$€£]|USD|HKD|JPY|EUR|GBP",
+                    "就餐中|用餐中|堂食中|去结[账帐]|待结[账帐]|提交订单|立即支付|去支付|去付款|等待买家付款|待买家付款|等待支付|等待付款|确认下单|立即下单|还需支付|待付金额|支付超时|付款超时|已关闭|退款处理中|退款已到账|退货退款中|支付未完成|支付倒计时|支付剩余时间|待付款|待支付|待收款|未支付|未付款|未完成|支付中|支付失败|付款失败|交易失败|交易关闭|交易取消|已取消|退款成功|已退款|退款中|退款金额|退回成功|部分退款|退款完成|退款到账|退货中|全部订单|订单列表|账单列表|验证码|请输入密码|支付密码|登录密码|确认支付|确认付款|美元|港币|港元|日元|欧元|英镑|[$€£]|USD|HKD|JPY|EUR|GBP",
                     Pattern.CASE_INSENSITIVE);
     private static final Pattern STATUS = Pattern.compile("支付成功|付款成功|收款成功|交易成功|已付款|已支付|已收款");
     private static final Pattern FULFILLED =
@@ -19,6 +19,8 @@ final class CapturePolicy {
     private static final Pattern PAID = Pattern.compile("实付(?:款)?(?:金额)?|实际支付(?:金额)?|实收(?:金额)?");
     private static final String NUMBER = "([0-9]{1,8}(?:\\.[0-9]{1,2})?)(?![0-9.,])";
     private static final Pattern PAID_NUMBER = Pattern.compile("[:：]?[-−+]?¥?" + NUMBER);
+    private static final Pattern DEBIT_BEFORE_ORIGINAL =
+            Pattern.compile("[-−–—﹣－]¥?" + NUMBER + "元?[|丨│]?(?:原价|原價|原金额|原订单金额|优惠前金额|原始金额)");
     private static final Pattern MONEY =
             Pattern.compile(
                     "(?<![0-9.,])(?:¥|"
@@ -26,7 +28,11 @@ final class CapturePolicy {
                             + NUMBER);
 
     private static String compact(String text) {
-        return Normalizer.normalize(text, Normalizer.Form.NFKC).replaceAll("[\\s\\p{Z}]+", "");
+        return Normalizer.normalize(text, Normalizer.Form.NFKC)
+                .replaceFirst(
+                        "\\A[ \\t]*(?:上午|下午)?[0-9]{1,2}:[0-9]{2}[ \\t]*[^\\p{L}\\p{N}\\n]{1,10}\\n",
+                        "")
+                .replaceAll("[\\s\\p{Z}]+", "");
     }
 
     private static boolean matches(String s, RuleEngine.Draft d, boolean requireStatus) {
@@ -58,6 +64,14 @@ final class CapturePolicy {
                     && expected.compareTo(new BigDecimal(paid.group(1))) == 0;
         }
         if (requireStatus && !success) return false;
+        // Only an isolated debit on a successful detailed bill can outrank a struck-through price.
+        // Recheck the original text independently for each capture scale.
+        if (d.signedDebit && success && !income) {
+            Matcher debit = DEBIT_BEFORE_ORIGINAL.matcher(s);
+            return debit.find()
+                    && expected.compareTo(new BigDecimal(debit.group(1))) == 0
+                    && !debit.find();
+        }
         Matcher money = MONEY.matcher(s);
         return money.find()
                 && expected.compareTo(new BigDecimal(money.group(1))) == 0

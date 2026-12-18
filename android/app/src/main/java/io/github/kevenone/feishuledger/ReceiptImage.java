@@ -188,11 +188,75 @@ final class ReceiptImage implements AutoCloseable {
                     Tasks.await(ocr.process(InputImage.fromBitmap(tile, 0)), 35, TimeUnit.SECONDS);
             // Every line has one owner. The margin provides context on both sides of a seam.
             float pixels = (float) tile.getHeight() / (bottom - top);
-            out.append(order(recognized, (start - top) * pixels, (end - top) * pixels));
+            String page = order(recognized, (start - top) * pixels, (end - top) * pixels);
+            out.append(count == 1 ? rereadBranch(ocr, tile, recognized, page) : page);
             if (tile != base) tile.recycle();
             if (base != image) base.recycle();
         }
         return out.toString();
+    }
+
+    // The whole-page pass can confuse similar characters in small Chinese branch names.
+    // Limit the extra work to one short line on a single screen; never mix two orders.
+    private static String rereadBranch(
+            TextRecognizer ocr, Bitmap tile, Text recognized, String page)
+            throws InterruptedException {
+        if (!BranchName.eligible(page)) return page;
+        Text.Line target = null;
+        for (Text.TextBlock block : recognized.getTextBlocks()) {
+            for (Text.Line line : block.getLines()) {
+                if (!BranchName.candidate(line.getText())) continue;
+                if (target != null) return page;
+                target = line;
+            }
+        }
+        if (target == null || target.getBoundingBox() == null) return page;
+        String original = target.getText();
+        String wholeLine = "\n" + original + "\n";
+        if (!("\n" + page).contains(wholeLine)) return page;
+        Rect box = new Rect(target.getBoundingBox());
+        int height = box.height();
+        if (height < 10 || height > 256 || box.width() > height * 36 || box.width() < height)
+            return page;
+        int pad = Math.round(height * .30f);
+        box.inset(-pad, -pad);
+        if (!box.intersect(0, 0, tile.getWidth(), tile.getHeight())) return page;
+        Bitmap region = Bitmap.createBitmap(tile, box.left, box.top, box.width(), box.height());
+        try {
+            String a = readLine(ocr, region, 40f / height);
+            String b = readLine(ocr, region, 56f / height);
+            String c = a != null && a.equals(b) ? null : readLine(ocr, region, 100f / height);
+            String best = BranchName.resolve(original, a, b, c);
+            return ("\n" + page).replace(wholeLine, "\n" + best + "\n").substring(1);
+        } catch (InterruptedException interrupted) {
+            throw interrupted;
+        } catch (Exception unavailable) {
+            return page;
+        } finally {
+            if (region != tile) region.recycle();
+        }
+    }
+
+    private static String readLine(TextRecognizer ocr, Bitmap region, float scale)
+            throws Exception {
+        Bitmap resized =
+                Bitmap.createScaledBitmap(
+                        region,
+                        Math.max(1, Math.round(region.getWidth() * scale)),
+                        Math.max(1, Math.round(region.getHeight() * scale)),
+                        true);
+        Text text =
+                Tasks.await(ocr.process(InputImage.fromBitmap(resized, 0)), 3, TimeUnit.SECONDS);
+        if (resized != region) resized.recycle();
+        String result = null;
+        for (Text.TextBlock block : text.getTextBlocks()) {
+            for (Text.Line line : block.getLines()) {
+                if (!BranchName.candidate(line.getText())) continue;
+                if (result != null) return null;
+                result = line.getText();
+            }
+        }
+        return result;
     }
 
     Attachment attachment() throws IOException {

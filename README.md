@@ -12,7 +12,7 @@
 | iPhone | [中文安装包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-iPhone.zip) 或 [单条快捷指令](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger.shortcut) | 打开指令，填下方三项。绑定轻点背面三下，或从「照片」共享一张图。 |
 | 安卓 | [ARM64 小包，约 9.7 MB](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android-arm64-v8a.apk) · [通用包，约 22.3 MB](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk) | 选一个安装。连接账本，点「下拉截屏设置」。在付款页下拉，点「截图记账」并按系统提示允许截屏。 |
 
-大多数近年的安卓手机可先选 ARM64，不确定架构或提示不兼容就选通用包。两种包都含离线中文识别库，安装时会解压。在未安装 Google Play 服务的原生 Android 13 模拟器上已通过断网识别测试。已装 1.0.0 的用户可直接覆盖升级，无需先卸载。
+大多数近年的安卓手机可先选 ARM64，不确定架构或提示不兼容就选通用包。两种包都含离线中文识别库，安装时会解压。在未安装 Google Play 服务的原生 Android 13 模拟器上已通过断网识别测试。已装旧版安卓正式包的用户可直接覆盖升级，无需先卸载。
 
 **每个家庭只需要导入一次。** iPhone 和[安卓完整安装包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.zip)都附有空白账本。受邀家人可跳过导入，直接在同一本账上获取自己的授权码。
 
@@ -37,6 +37,8 @@
 | 清晰单笔 | 可以直接写入 | 下拉截屏可直记。分享和选图要点「记入飞书」 |
 | 多笔 | 默认勾选，可逐项取消，最多选 9 笔 | 默认勾选，可联动全选和逐项修改 |
 | 成功后 | 「查看账单」打开 Safari，或「完成」 | 「查看账单」打开系统链接，或「完成」 |
+
+**同一餐只记一次。** 还在加菜时，点餐页只有一笔明确金额，会预填餐费并标注「未结账」。如果想记最终支出，等付款后再截微信账单。比如原价 88.60 元，优惠 2 元，账单上显示 −86.60，就记 86.60 元。两张不同截图不会自动合并。
 
 **安卓怎么少点几下？** 在「下拉截屏设置」打开「清晰单笔直接记入飞书」，把「截图记账」拖到快捷设置第一页。按系统提示允许一次截屏即可。如果系统能给应用快捷方式绑定手势，可试选「截当前屏记账」。各品牌支持情况不同，无法统一保证背面三击。详见[安卓设置图解](docs/setup.md#android)。
 

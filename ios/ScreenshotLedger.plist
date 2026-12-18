@@ -9534,6 +9534,320 @@ $1</string>
 			<string>is.workflow.actions.conditional</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
+				<key>UUID</key>
+				<string>D57BE92C-8ADF-5921-8822-C222EB459F23</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>OutputUUID</key>
+							<string>BD09185E-766C-4740-88CA-374B3B4D266B</string>
+							<key>Type</key>
+							<string>ActionOutput</string>
+							<key>OutputName</key>
+							<string>text.match</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>GroupingIdentifier</key>
+				<string>D09F1721-43DC-5D26-BD42-F1AC85B23E73</string>
+				<key>WFCondition</key>
+				<integer>101</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.replace</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>10EF276D-DE1D-5724-8E09-60D3869A5E43</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>订单文字</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFReplaceTextRegularExpression</key>
+				<true/>
+				<key>WFReplaceTextCaseSensitive</key>
+				<true/>
+				<key>WFReplaceTextFind</key>
+				<string>\A[ \t]*(?:上午|下午)?[0-9]{1,2}[:：][0-9]{2}[ \t]*[^\p{L}\p{N}\n]{1,10}\n</string>
+				<key>WFReplaceTextReplace</key>
+				<string></string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.match</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>D3E03C19-15B7-58E7-B646-1CFAC3EA0A12</string>
+				<key>WFMatchTextPattern</key>
+				<string>(?im)\A(?=[\s\S]*(?:当前状态|商户全称|收单机构|支付时间|付款时间|全部账单))(?=[\s\S]*(?:支付成功|付款成功|交易成功))(?![\s\S]*(?:收款成功|已收款|入账金额|转账|退款|预授权|订单列表|交易关闭|退款成功|已取消|原路退回|待结账|就餐中|抵扣后预计|实付|应付|已付金额|外币|美元|欧元|英镑|日元|港币|港元|汇率|[$£€]|USD|SGD|HKD|GBP|EUR|JPY|AUD|退款中|交易取消|订单取消|支付失败|付款失败|未付款|未支付|尚未支付|待支付))(?![\s\S]*(?:支付成功|付款成功|交易成功)[\s\S]*(?:支付成功|付款成功|交易成功))(?:(?![ \t]*(?:[-−–—﹣－+＋¥￥]|[0-9]{1,8}\.[0-9]{1,2}[ \t]*$))[^\n]{1,100}\n){0,18}[-−–—﹣－][ \t]*(?:\n[ \t]*)?[¥￥]?[ \t]*((?:[1-9][0-9]{0,7}\.[0-9]{2}|0\.(?:[1-9][0-9]|0[1-9])))[ \t]*(?:元)?[ \t]*(?=(?:\n[ \t]*|[ \t]+)[|丨│]?[ \t]*(?:原价|原價|原金额|原订单金额|优惠前金额|原始金额))(?![\s\S]*^[ \t]*[-−–—﹣－+＋][ \t]*(?:\n[ \t]*)?[¥￥]?[ \t]*[0-9])</string>
+				<key>WFMatchTextCaseSensitive</key>
+				<false/>
+				<key>text</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>10EF276D-DE1D-5724-8E09-60D3869A5E43</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+								<key>OutputName</key>
+								<string>text.replace</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>B3B4418E-08A9-51AC-899B-925B692E4B12</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>OutputUUID</key>
+							<string>D3E03C19-15B7-58E7-B646-1CFAC3EA0A12</string>
+							<key>Type</key>
+							<string>ActionOutput</string>
+							<key>OutputName</key>
+							<string>text.match</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>GroupingIdentifier</key>
+				<string>3337767E-83A9-5EB2-BDA8-F43A7BA87D61</string>
+				<key>WFCondition</key>
+				<integer>100</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.getitemfromlist</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>C6EB9BC2-E4EA-54B1-B635-52E56080DFDA</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>D3E03C19-15B7-58E7-B646-1CFAC3EA0A12</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+						<key>OutputName</key>
+						<string>text.match</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFItemSpecifier</key>
+				<string>First Item</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.match.getgroup</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>860CB997-0A71-5AB9-A8E9-C862C68B26D7</string>
+				<key>matches</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>C6EB9BC2-E4EA-54B1-B635-52E56080DFDA</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+						<key>OutputName</key>
+						<string>getitemfromlist</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFGetGroupType</key>
+				<string>Group At Index</string>
+				<key>WFGroupIndex</key>
+				<integer>1</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>529A87F0-8E1F-5A3E-98C0-CF6349072807</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>860CB997-0A71-5AB9-A8E9-C862C68B26D7</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+						<key>OutputName</key>
+						<string>text.match.getgroup</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>金额</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>857CA057-189F-59CD-91B3-B7434E6F5AC9</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>860CB997-0A71-5AB9-A8E9-C862C68B26D7</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+						<key>OutputName</key>
+						<string>text.match.getgroup</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>账单扣款</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>9AC1DB62-5DBC-5324-B718-2BC5605A1839</string>
+				<key>WFTextActionText</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>否</string>
+						<key>attachmentsByRange</key>
+						<dict/>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>B80C71F5-A87F-5E97-8010-90A22A25A749</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>9AC1DB62-5DBC-5324-B718-2BC5605A1839</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+						<key>OutputName</key>
+						<string>gettext</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>需核对</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>CE1E2F89-D59C-5706-AB5D-9320A780B9A7</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+				<key>GroupingIdentifier</key>
+				<string>3337767E-83A9-5EB2-BDA8-F43A7BA87D61</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>A066796C-EC29-555E-8E8A-246051FF6662</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+				<key>GroupingIdentifier</key>
+				<string>D09F1721-43DC-5D26-BD42-F1AC85B23E73</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 				<key>GroupingIdentifier</key>
@@ -10194,7 +10508,7 @@ $1</string>
 				<key>WFMatchTextCaseSensitive</key>
 				<false/>
 				<key>WFMatchTextPattern</key>
-				<string>(?im)新加坡元|美元|港元|港币|英镑|日元|欧元|澳元|汇率|匯率|(?:^|[\s:：])(?:S?\$|USD|SGD|HKD|GBP|EUR|JPY|AUD)[ \t]*[0-9]</string>
+				<string>(?im)^(?:USD|SGD|HKD|GBP|EUR|JPY|AUD)[ \t]*$|新加坡元|美元|港元|港币|英镑|日元|欧元|澳元|汇率|匯率|(?:^|[\s:：])(?:S?\$|USD|SGD|HKD|GBP|EUR|JPY|AUD)[ \t]*[0-9]</string>
 				<key>text</key>
 				<dict>
 					<key>Value</key>
@@ -10979,6 +11293,78 @@ $1</string>
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.match</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>AC6858EE-5FCF-5CBC-A6F6-4DB2561120D5</string>
+				<key>WFMatchTextPattern</key>
+				<string>(?m)^(?:商品(?:名称|说明)?[ \t:：]*)?((?![^\n]*(?:退款|银行|折扣|地址|优惠|物流|收单|商户全称|交易单号|支付方式))[\p{Han}A-Za-z0-9][\p{Han}A-Za-z0-9·&amp;._ \-]{1,28}[ \t]*[（(][\p{Han}0-9A-Za-z· \-]{1,16}店[)）])[ \t]*订单[ \t]*$</string>
+				<key>WFMatchTextCaseSensitive</key>
+				<false/>
+				<key>text</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>原文</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.replace</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>71780F43-FD81-561D-822E-344B465C0B8A</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>AC6858EE-5FCF-5CBC-A6F6-4DB2561120D5</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+								<key>OutputName</key>
+								<string>text.match</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFReplaceTextRegularExpression</key>
+				<true/>
+				<key>WFReplaceTextCaseSensitive</key>
+				<true/>
+				<key>WFReplaceTextFind</key>
+				<string>(?m)^商品(?:名称|说明)?[ \t:：]*|[ \t]*订单[ \t]*$</string>
+				<key>WFReplaceTextReplace</key>
+				<string></string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.gettext</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
@@ -10992,10 +11378,29 @@ $1</string>
 ￼
 ￼
 ￼
+￼
 待补商家</string>
 						<key>attachmentsByRange</key>
 						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>71780F43-FD81-561D-822E-344B465C0B8A</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+								<key>OutputName</key>
+								<string>text.replace</string>
+							</dict>
 							<key>{2, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>CAD7CACD-670E-466E-B442-5A6EE4BABCA0</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+								<key>OutputName</key>
+								<string>getitemfromlist</string>
+							</dict>
+							<key>{4, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
 								<string>99490871-2FE8-4295-B9E7-DAE6334EBBB4</string>
@@ -11004,7 +11409,7 @@ $1</string>
 								<key>OutputName</key>
 								<string>text.replace</string>
 							</dict>
-							<key>{4, 1}</key>
+							<key>{6, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
 								<string>8A596BB3-C9A6-459E-9CA3-32982409F93A</string>
@@ -11013,7 +11418,7 @@ $1</string>
 								<key>OutputName</key>
 								<string>text.replace</string>
 							</dict>
-							<key>{6, 1}</key>
+							<key>{8, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
 								<string>9C369DBF-97D5-4F21-95C6-E232B8A35DAA</string>
@@ -11022,7 +11427,7 @@ $1</string>
 								<key>OutputName</key>
 								<string>getitemfromlist</string>
 							</dict>
-							<key>{8, 1}</key>
+							<key>{10, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
 								<string>999C657D-E864-488D-A942-316A03521157</string>
@@ -11030,15 +11435,6 @@ $1</string>
 								<string>ActionOutput</string>
 								<key>OutputName</key>
 								<string>text.replace</string>
-							</dict>
-							<key>{0, 1}</key>
-							<dict>
-								<key>OutputUUID</key>
-								<string>CAD7CACD-670E-466E-B442-5A6EE4BABCA0</string>
-								<key>Type</key>
-								<string>ActionOutput</string>
-								<key>OutputName</key>
-								<string>getitemfromlist</string>
 							</dict>
 						</dict>
 					</dict>
@@ -13504,7 +13900,7 @@ $1</string>
 				<key>WFMatchTextCaseSensitive</key>
 				<false/>
 				<key>WFMatchTextPattern</key>
-				<string>(?m)^[ \t]*(?:[¥￥·•∙][ \t]*(?:[1-9][0-9]{0,2}\.[0-9]{2}|0\.(?:[1-9][0-9]|0[1-9]))|(?:[1-9][0-9]{0,2}\.[0-9]{2}|0\.(?:[1-9][0-9]|0[1-9]))[ \t]*元)[ \t]*$</string>
+				<string>(?m)^[ \t]*(?:(?:[¥￥·•∙]|[-−–—﹣－][ \t]*(?:\n[ \t]*)?[¥￥]?[ \t]*)[ \t]*(?:[1-9][0-9]{0,2}\.[0-9]{2}|0\.(?:[1-9][0-9]|0[1-9]))|(?:[1-9][0-9]{0,2}\.[0-9]{2}|0\.(?:[1-9][0-9]|0[1-9]))[ \t]*元)[ \t]*$</string>
 				<key>text</key>
 				<dict>
 					<key>Value</key>
@@ -15250,6 +15646,39 @@ $1</string>
 		</dict>
 		<dict>
 			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.match</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>A6658BD1-0E08-507D-A749-CF27FC6CD2B8</string>
+				<key>WFMatchTextPattern</key>
+				<string>(?m)^[\p{Han}A-Za-z0-9（）()· ]{1,26}餐饮[\p{Han}（）()· ]{0,18}公司$</string>
+				<key>WFMatchTextCaseSensitive</key>
+				<false/>
+				<key>text</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>原文</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
 			<string>is.workflow.actions.gettext</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
@@ -15262,10 +15691,27 @@ $1</string>
 ￼
 ￼
 ￼
+￼
 §</string>
 						<key>attachmentsByRange</key>
 						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>A6658BD1-0E08-507D-A749-CF27FC6CD2B8</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+								<key>OutputName</key>
+								<string>text.match</string>
+							</dict>
 							<key>{2, 1}</key>
+							<dict>
+								<key>VariableName</key>
+								<string>商家</string>
+								<key>Type</key>
+								<string>Variable</string>
+							</dict>
+							<key>{4, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
 								<string>96130196-AC61-4892-9FD4-CAE72AA48C79</string>
@@ -15274,7 +15720,7 @@ $1</string>
 								<key>OutputName</key>
 								<string>text.match</string>
 							</dict>
-							<key>{4, 1}</key>
+							<key>{6, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
 								<string>989608D3-F82D-48B1-BD09-BC845FBEE075</string>
@@ -15283,7 +15729,7 @@ $1</string>
 								<key>OutputName</key>
 								<string>text.match</string>
 							</dict>
-							<key>{6, 1}</key>
+							<key>{8, 1}</key>
 							<dict>
 								<key>OutputUUID</key>
 								<string>0381CD71-61B1-463C-94A4-45F8FA5A800B</string>
@@ -15291,13 +15737,6 @@ $1</string>
 								<string>ActionOutput</string>
 								<key>OutputName</key>
 								<string>text.match</string>
-							</dict>
-							<key>{0, 1}</key>
-							<dict>
-								<key>VariableName</key>
-								<string>商家</string>
-								<key>Type</key>
-								<string>Variable</string>
 							</dict>
 						</dict>
 					</dict>
@@ -15539,7 +15978,7 @@ $1</string>
 				<key>WFReplaceTextReplace</key>
 				<string>§餐饮</string>
 				<key>WFReplaceTextFind</key>
-				<string>(?is)^(?!§)(?=.*(?:星巴克|瑞幸|库迪|麦当劳|肯德基|必胜客|海底捞|蜜雪冰城|喜茶|霸王茶姬|奈雪|美团外卖|饿了么|餐厅|餐饮|咖啡|奶茶|面馆|饭店|小吃|烧烤|火锅|烘焙|包子|早餐|快餐|茶饮|汉堡|菜馆|食堂|面包|甜品|披萨|炸鸡|寿司|茶餐室|Starbucks|McDonald|KFC|Pizza Hut|GrabFood|foodpanda|Kopitiam|Toast Box|Coffee|Cafe|Luckin|家常菜|小馆|茶馆|茶社|美食|酒楼|馄饨|肉夹馍|牛肉粉|面食|美团餐饮|小厨|饭馆|披萨|麻辣烫|沙县|华莱士|萨莉亚|餐馆|食府|烤肉|卤味|茶百道|正新鸡排|甜点|汉堡王|生煎|快餐|煎饼|水饺|牛肉面|茶楼|茶饮|大排档|早餐|饭庄|饺子|汉堡|烤鸭|外卖|Costa|Subway|Burger King|Restaurant|Bakery|饮品|烤鱼|甜品|甜点|烘培|点心|酸菜鱼|[\p{Han}]{1,6}茶(?!叶|葉|具)[\p{Han}A-Za-z·（）()]{0,15}店|面包房|西饼|烧腊|烧鹅|便当|寿司|炸串|盖饭|茶坊|小面|冒菜|米线|米粉店|馄饨|包子|早点|饼屋|饭庄|冰淇淋|雞排|茶餐廳|快餐|餐館|漢堡|啤酒屋|Deli\b|BreadTalk|Food Court)).*$</string>
+				<string>(?is)^(?!§)(?=.*(?:星巴克|瑞幸|库迪|麦当劳|肯德基|必胜客|海底捞|蜜雪冰城|喜茶|霸王茶姬|奈雪|美团外卖|饿了么|餐厅|餐饮|爆炒|小炒|炒菜馆|咖啡|奶茶|面馆|饭店|小吃|烧烤|火锅|烘焙|包子|早餐|快餐|茶饮|汉堡|菜馆|食堂|面包|甜品|披萨|炸鸡|寿司|茶餐室|Starbucks|McDonald|KFC|Pizza Hut|GrabFood|foodpanda|Kopitiam|Toast Box|Coffee|Cafe|Luckin|家常菜|小馆|茶馆|茶社|美食|酒楼|馄饨|肉夹馍|牛肉粉|面食|美团餐饮|小厨|饭馆|披萨|麻辣烫|沙县|华莱士|萨莉亚|餐馆|食府|烤肉|卤味|茶百道|正新鸡排|甜点|汉堡王|生煎|快餐|煎饼|水饺|牛肉面|茶楼|茶饮|大排档|早餐|饭庄|饺子|汉堡|烤鸭|外卖|Costa|Subway|Burger King|Restaurant|Bakery|饮品|烤鱼|甜品|甜点|烘培|点心|酸菜鱼|[\p{Han}]{1,6}茶(?!叶|葉|具)[\p{Han}A-Za-z·（）()]{0,15}店|面包房|西饼|烧腊|烧鹅|便当|寿司|炸串|盖饭|茶坊|小面|冒菜|米线|米粉店|馄饨|包子|早点|饼屋|饭庄|冰淇淋|雞排|茶餐廳|快餐|餐館|漢堡|啤酒屋|Deli\b|BreadTalk|Food Court)).*$</string>
 			</dict>
 		</dict>
 		<dict>
@@ -19814,7 +20253,7 @@ $1</string>
 				<key>WFReplaceTextReplace</key>
 				<string>$1〉</string>
 				<key>WFReplaceTextFind</key>
-				<string>(?m)^([^\n]{2,38}?)(?:[ ]+|[&gt;＞›〉》❯»﹥⟩→][ ]*)(?:拼单成功|已收货|已发货|待签收|已签收|待收货|已提前发货|待发货|打包中|已完成|已退款|已取消|待付款|退款中|配送中|已送达|待评价)[ ]*$</string>
+				<string>(?m)^([^\n]{2,38}?)(?:[ ]+|[&gt;＞›〉》❯»﹥⟩→][ ]*)(?:就餐中|用餐中|堂食中|待结账|拼单成功|已收货|已发货|待签收|已签收|待收货|已提前发货|待发货|打包中|已完成|已退款|已取消|待付款|退款中|配送中|已送达|待评价)[ ]*$</string>
 			</dict>
 		</dict>
 		<dict>
@@ -20009,7 +20448,7 @@ $1</string>
 				<key>WFReplaceTextReplace</key>
 				<string>⟦店⟧$1</string>
 				<key>WFReplaceTextFind</key>
-				<string>(?m)^([\p{Han}A-Za-z0-9][\p{Han}a-zA-Z0-9&amp;·.（）()_ +‘’\-]{0,34}?[\p{Han}A-Za-z0-9）)](?:旗舰店|专卖店|专营店|官方店|直营店|集合店|零售店|分店|门店|小店|商店|店铺|商城|商行|大全|百货|商贸|批发部|小铺|便利店|超市|书店|数码|童装|旗舰|服饰|工作室|专柜|文具店|家居馆|五金店|餐厅|火锅|饭店|奶茶店|咖啡店|面馆|烘焙坊|水果店|大药房|药店|生活馆|百货店|小馆|商贸行|超市|工厂店|店))[ ]*$</string>
+				<string>(?m)^([\p{Han}A-Za-z0-9][\p{Han}a-zA-Z0-9&amp;·.（）()_ +‘’\-]{0,34}?[\p{Han}A-Za-z0-9）)](?:旗舰店|专卖店|专营店|官方店|直营店|集合店|零售店|分店|门店|小店|商店|店铺|商城|商行|大全|百货|商贸|批发部|小铺|便利店|超市|书店|数码|童装|旗舰|服饰|工作室|专柜|文具店|家居馆|五金店|餐厅|火锅|饭店|奶茶店|咖啡店|面馆|烘焙坊|水果店|大药房|药店|生活馆|百货店|小馆|商贸行|超市|工厂店|店[）)]|店))[ ]*$</string>
 			</dict>
 		</dict>
 		<dict>
@@ -20583,7 +21022,7 @@ $1</string>
 				<key>WFReplaceTextReplace</key>
 				<string>§餐饮</string>
 				<key>WFReplaceTextFind</key>
-				<string>(?is)^(?!§)(?=.*(?:星巴克|瑞幸|库迪|麦当劳|肯德基|必胜客|海底捞|蜜雪冰城|喜茶|霸王茶姬|奈雪|美团外卖|饿了么|餐厅|餐饮|咖啡|奶茶|面馆|饭店|小吃|烧烤|火锅|烘焙|包子|早餐|快餐|茶饮|汉堡|菜馆|食堂|面包|甜品|披萨|炸鸡|寿司|茶餐室|Starbucks|McDonald|KFC|Pizza Hut|GrabFood|foodpanda|Kopitiam|Toast Box|Coffee|Cafe|Luckin|家常菜|小馆|茶馆|茶社|美食|酒楼|馄饨|肉夹馍|牛肉粉|面食|美团餐饮|小厨|饭馆|披萨|麻辣烫|沙县|华莱士|萨莉亚|餐馆|食府|烤肉|卤味|茶百道|正新鸡排|甜点|汉堡王|生煎|快餐|煎饼|水饺|牛肉面|茶楼|茶饮|大排档|早餐|饭庄|饺子|汉堡|烤鸭|外卖|Costa|Subway|Burger King|Restaurant|Bakery|饮品|烤鱼|甜品|甜点|烘培|点心|酸菜鱼|[\p{Han}]{1,6}茶(?!叶|葉|具)[\p{Han}A-Za-z·（）()]{0,15}店|面包房|西饼|烧腊|烧鹅|便当|寿司|炸串|盖饭|茶坊|小面|冒菜|米线|米粉店|馄饨|包子|早点|饼屋|饭庄|冰淇淋|雞排|茶餐廳|快餐|餐館|漢堡|啤酒屋|Deli\b|BreadTalk|Food Court)).*$</string>
+				<string>(?is)^(?!§)(?=.*(?:星巴克|瑞幸|库迪|麦当劳|肯德基|必胜客|海底捞|蜜雪冰城|喜茶|霸王茶姬|奈雪|美团外卖|饿了么|餐厅|餐饮|爆炒|小炒|炒菜馆|咖啡|奶茶|面馆|饭店|小吃|烧烤|火锅|烘焙|包子|早餐|快餐|茶饮|汉堡|菜馆|食堂|面包|甜品|披萨|炸鸡|寿司|茶餐室|Starbucks|McDonald|KFC|Pizza Hut|GrabFood|foodpanda|Kopitiam|Toast Box|Coffee|Cafe|Luckin|家常菜|小馆|茶馆|茶社|美食|酒楼|馄饨|肉夹馍|牛肉粉|面食|美团餐饮|小厨|饭馆|披萨|麻辣烫|沙县|华莱士|萨莉亚|餐馆|食府|烤肉|卤味|茶百道|正新鸡排|甜点|汉堡王|生煎|快餐|煎饼|水饺|牛肉面|茶楼|茶饮|大排档|早餐|饭庄|饺子|汉堡|烤鸭|外卖|Costa|Subway|Burger King|Restaurant|Bakery|饮品|烤鱼|甜品|甜点|烘培|点心|酸菜鱼|[\p{Han}]{1,6}茶(?!叶|葉|具)[\p{Han}A-Za-z·（）()]{0,15}店|面包房|西饼|烧腊|烧鹅|便当|寿司|炸串|盖饭|茶坊|小面|冒菜|米线|米粉店|馄饨|包子|早点|饼屋|饭庄|冰淇淋|雞排|茶餐廳|快餐|餐館|漢堡|啤酒屋|Deli\b|BreadTalk|Food Court)).*$</string>
 			</dict>
 		</dict>
 		<dict>
@@ -22294,6 +22733,251 @@ $1</string>
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>UUID</key>
+				<string>316362C0-0C63-57F9-BDCE-757363A0A76C</string>
+				<key>WFMatchTextPattern</key>
+				<string>(?s)\A(?=.*(?:就餐中|用餐中|堂食中|去结[账帐]|待结[账帐]))(?=.*(?:点餐|订餐|加菜|共[ \t]*[0-9]{1,3}[ \t]*[件份道]|堂食))(?!(?:.*(?:已支付|支付成功|退款|已取消|已关闭|交易关闭|已结[账帐]|支付失败|原价|余额|已收款|退单|尚未下单))).+</string>
+				<key>WFMatchTextCaseSensitive</key>
+				<false/>
+				<key>text</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>订单文字</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>173E6444-E5F5-55BB-B2E4-BFC53706C45F</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>202081E6-031D-4019-908D-9C8DD2C9E9CB</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+						<key>OutputName</key>
+						<string>text.replace</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>参考金额原文</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>E5EF265E-0BF1-5DF4-89A3-F53EF7D46EB4</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>OutputUUID</key>
+							<string>316362C0-0C63-57F9-BDCE-757363A0A76C</string>
+							<key>Type</key>
+							<string>ActionOutput</string>
+							<key>OutputName</key>
+							<string>text.match</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>GroupingIdentifier</key>
+				<string>73B611D7-34C7-58FD-A10B-4654EA7B6C1E</string>
+				<key>WFCondition</key>
+				<integer>100</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.replace</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>6DDB26ED-D09B-5109-B740-3C17ACEB0880</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>订单文字</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFReplaceTextRegularExpression</key>
+				<true/>
+				<key>WFReplaceTextCaseSensitive</key>
+				<true/>
+				<key>WFReplaceTextFind</key>
+				<string>(?im)^[¥￥y·•∙・][ \t]*\n[ \t]*(?=\d{1,8}(?:\.[0-9]{1,2})?[ \t]*(?:元)?$)</string>
+				<key>WFReplaceTextReplace</key>
+				<string>¥</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.replace</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>DD092F07-454A-5712-8F8A-36B226F6C520</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>6DDB26ED-D09B-5109-B740-3C17ACEB0880</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+								<key>OutputName</key>
+								<string>text.replace</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFReplaceTextRegularExpression</key>
+				<true/>
+				<key>WFReplaceTextCaseSensitive</key>
+				<true/>
+				<key>WFReplaceTextFind</key>
+				<string>(?im)^[y¥￥·•∙・]?[ \t]*([0-9]{1,8}\.[0-9]{1,2})(?=[ \t]*(?:\n[|丨│●○•·∙.e0… \t]{1,7})?[ \t]*(?:\n[ \t]*)?共[ \t]*[0-9]{1,3}[ \t]*[件份道])</string>
+				<key>WFReplaceTextReplace</key>
+				<string>¥$1 </string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.replace</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>B09FBB1E-B802-58A9-B444-7377783A7256</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>DD092F07-454A-5712-8F8A-36B226F6C520</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+								<key>OutputName</key>
+								<string>text.replace</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFReplaceTextRegularExpression</key>
+				<true/>
+				<key>WFReplaceTextCaseSensitive</key>
+				<true/>
+				<key>WFReplaceTextFind</key>
+				<string>(?im)^[y·•∙・][ \t]*(?=[0-9]{1,8}\.[0-9]{1,2}[ \t]*(?:元)?$)</string>
+				<key>WFReplaceTextReplace</key>
+				<string>¥</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>0C840539-AD6D-5680-BF6C-36EB542297F3</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>B09FBB1E-B802-58A9-B444-7377783A7256</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+						<key>OutputName</key>
+						<string>text.replace</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>参考金额原文</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>88084444-B722-5E8D-B9C5-EB80E2EA9005</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+				<key>GroupingIdentifier</key>
+				<string>73B611D7-34C7-58FD-A10B-4654EA7B6C1E</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.match</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
 				<string>A6857A13-31E3-4C15-A5E4-2C76A1A0C11D</string>
 				<key>WFMatchTextCaseSensitive</key>
 				<false/>
@@ -22309,12 +22993,10 @@ $1</string>
 						<dict>
 							<key>{0, 1}</key>
 							<dict>
-								<key>OutputUUID</key>
-								<string>202081E6-031D-4019-908D-9C8DD2C9E9CB</string>
 								<key>Type</key>
-								<string>ActionOutput</string>
-								<key>OutputName</key>
-								<string>text.replace</string>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>参考金额原文</string>
 							</dict>
 						</dict>
 					</dict>
@@ -22538,6 +23220,194 @@ $1</string>
 				<string>补记原因</string>
 				<key>UUID</key>
 				<string>9FAE2035-67BD-4D7D-9666-5B8872AB5336</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>801450DA-0890-5C7E-B28D-05E3B6EE2F49</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>OutputUUID</key>
+							<string>316362C0-0C63-57F9-BDCE-757363A0A76C</string>
+							<key>Type</key>
+							<string>ActionOutput</string>
+							<key>OutputName</key>
+							<string>text.match</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>GroupingIdentifier</key>
+				<string>C1128593-E25C-5874-9080-2C96AD50A84A</string>
+				<key>WFCondition</key>
+				<integer>100</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.replace</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>F7778F92-216A-5BA8-A087-173168917C3C</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>BA2A0B39-7525-47F3-B47E-4E3F725FDBA0</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+								<key>OutputName</key>
+								<string>text.match.getgroup</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFReplaceTextRegularExpression</key>
+				<true/>
+				<key>WFReplaceTextCaseSensitive</key>
+				<true/>
+				<key>WFReplaceTextFind</key>
+				<string>(?&lt;=\.[0-9])\z</string>
+				<key>WFReplaceTextReplace</key>
+				<string>0</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.replace</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>FFF5CAF7-AD07-5946-B24A-F3B28DB7283A</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>F7778F92-216A-5BA8-A087-173168917C3C</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+								<key>OutputName</key>
+								<string>text.replace</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFReplaceTextRegularExpression</key>
+				<true/>
+				<key>WFReplaceTextCaseSensitive</key>
+				<true/>
+				<key>WFReplaceTextFind</key>
+				<string>\A([0-9]+)\z</string>
+				<key>WFReplaceTextReplace</key>
+				<string>$1.00</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.gettext</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>9FD32ACC-B577-5E77-B103-B10FBE27B945</string>
+				<key>WFTextActionText</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>string</key>
+						<string>1 · ¥￼ · 餐饮 · 【核对·未结账】￼</string>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{5, 1}</key>
+							<dict>
+								<key>OutputUUID</key>
+								<string>FFF5CAF7-AD07-5946-B24A-F3B28DB7283A</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+								<key>OutputName</key>
+								<string>text.replace</string>
+							</dict>
+							<key>{22, 1}</key>
+							<dict>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>识别店名</string>
+							</dict>
+						</dict>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.appendvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>049EA33A-BC2C-5171-9C85-5FEF0D147A1E</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputUUID</key>
+						<string>9FD32ACC-B577-5E77-B103-B10FBE27B945</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+						<key>OutputName</key>
+						<string>gettext</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>WFVariableName</key>
+				<string>待复核订单</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>16AEBED5-FCFF-58E6-B736-AF0C7C44E39A</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+				<key>GroupingIdentifier</key>
+				<string>C1128593-E25C-5874-9080-2C96AD50A84A</string>
 			</dict>
 		</dict>
 		<dict>
@@ -23855,7 +24725,7 @@ $1</string>
 					<key>Value</key>
 					<dict>
 						<key>string</key>
-						<string>已勾选这笔，请核对实付和店名。券名可能用于推断商家。记账会附整张图。</string>
+						<string>已勾选这笔，请核对金额和店名。点「完成」会记账并附整张图。</string>
 						<key>attachmentsByRange</key>
 						<dict/>
 					</dict>

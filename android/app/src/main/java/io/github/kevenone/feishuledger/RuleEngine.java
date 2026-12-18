@@ -14,7 +14,7 @@ import java.util.regex.*;
 final class RuleEngine {
     static final class Draft {
         String shop, amount, category, flow;
-        boolean selected = true, review, repairedSuffix;
+        boolean selected = true, review, repairedSuffix, signedDebit;
         String hint = "";
 
         Draft(String s, String a, String c, String f, boolean r) {
@@ -112,6 +112,14 @@ final class RuleEngine {
                     shop = run.first("识别店名", "商家"),
                     cat = run.first("预计分类", "分类");
             out.add(new Draft(shop, amount, cat, "支出", true));
+        }
+        if (out.size() == 1) {
+            Draft d = out.get(0);
+            d.signedDebit = !d.amount.isEmpty() && d.amount.equals(plain(run.vars.get("账单扣款")));
+            if (plain(run.vars.get("候选明细")).contains("【核对·未结账】")) {
+                d.review = true;
+                d.hint = "还未结账，金额可能变化";
+            }
         }
         for (Draft d : out) {
             if (d.shop.isEmpty() || d.shop.equals("待补商家") || d.shop.equals("商家未识别")) {
