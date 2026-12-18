@@ -1,6 +1,6 @@
 # 截图记账
 
-用一张付款凭证或订单截图，把金额、商家、分类和原图记进**你自己的飞书多维表格**。支持 iPhone 快捷指令和安卓系统分享。家人可共用一本，朋友各自导入。中文界面，无广告，无需 AI 账号、付费模型或自建服务器。
+截一张付款凭证或订单列表，把金额、商家、分类和整张压缩截图记进**你自己的飞书多维表格**。支持 iPhone 快捷指令和安卓系统分享。家人可共用一本，朋友各自导入。中文界面，无广告，无需 AI 账号、付费模型或自建服务器。
 
 [图文安装指南](docs/setup.md)　·　[下载最新版本](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest)　·　[隐私说明](PRIVACY.md)
 
@@ -12,7 +12,9 @@
 | iPhone | [中文安装包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-iPhone.zip) 或 [单条快捷指令](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger.shortcut) | 打开指令，填下方三项。绑定轻点背面三下，或从「照片」共享一张图。 |
 | 安卓 | [安卓 APK](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk) | 打开「连接飞书账本」，填好三项。截图后点分享，选择「截图记账」，核对后点「记入飞书」。 |
 
-安装包已附空白模板的家庭只导入一次。也可以直接下载[仓库中的同一份模板](template/FeishuLedger.base)。**不提供在线共享账本链接**。若你是受邀家人，跳过导入步骤，在同一账本上获取自己的授权码。
+**每个家庭只需要导入一次。** iPhone 和[安卓完整安装包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.zip)都附有空白账本。受邀家人可跳过导入，直接在同一本账上获取自己的授权码。
+
+想分享给朋友？把[安装指南](docs/setup.md)发给对方即可。对方下载模板并在自己的飞书中导入，就有了独立的账本。无需分享你的账本链接或填过授权码的指令。
 
 ### 手机填哪三项？
 

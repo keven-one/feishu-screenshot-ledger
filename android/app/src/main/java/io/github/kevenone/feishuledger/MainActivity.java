@@ -11,9 +11,6 @@ import android.text.*;
 import android.view.*;
 import android.widget.*;
 
-import com.google.android.gms.tasks.Tasks;
-import com.google.mlkit.vision.common.InputImage;
-import com.google.mlkit.vision.text.Text;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions;
@@ -38,6 +35,9 @@ public final class MainActivity extends Activity {
     private LinearLayout body;
     private ScrollView scroll;
     private int ticket;
+    private static final String STAGE = "ledger.stage";
+    private static final int IDLE = 0, REVIEW = 1, SUBMITTED = 2, CONFIRMED = 3;
+    private int stage;
     private List<RuleEngine.Draft> results;
     private final ArrayList<CheckBox> boxes = new ArrayList<>();
     private CheckBox all;
@@ -87,6 +87,16 @@ public final class MainActivity extends Activity {
                     .registerOnBackInvokedCallback(
                             android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         Intent i = getIntent();
+        // A restored Activity still carries the old SEND intent. It is not a new user share.
+        if (saved != null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) {
+            int previous = saved == null ? IDLE : saved.getInt(STAGE, IDLE);
+            if (previous == CONFIRMED) home("上次已完成记账，可打开收支明细查看。");
+            else if (previous == SUBMITTED) home("上次可能只写入了部分明细，请先查看飞书流水，再补记缺少的订单。");
+            else if (previous == REVIEW || Intent.ACTION_SEND.equals(i.getAction()))
+                home("页面已重新打开，未再次读取原图。需要继续时请重新选图。");
+            else home(locked ? "无法读取本机配置，请重新连接飞书。" : "");
+            return;
+        }
         if (Intent.ACTION_SEND.equals(i.getAction())
                 && i.getType() != null
                 && i.getType().startsWith("image/")) {
@@ -100,6 +110,13 @@ public final class MainActivity extends Activity {
                 home("未取得这张截图，请从相册重新选择。");
             }
         } else home(locked ? "无法读取本机配置，请重新连接飞书。" : "");
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        // Retain only the stage. No URI, photo, entered text, order details or credential.
+        out.putInt(STAGE, stage);
+        super.onSaveInstanceState(out);
     }
 
     private void goBack() {
@@ -188,6 +205,7 @@ public final class MainActivity extends Activity {
     }
 
     private void home(String error) {
+        stage = IDLE;
         editing = false;
         results = null;
         batch = null;
@@ -297,7 +315,7 @@ public final class MainActivity extends Activity {
                                 .setTitle("获取这份账本的授权码")
                                 .setMessage(
                                         "电脑打开你导入的账本，点右上角拼图 → 自定义插件 →"
-                                            + " 获取授权码。只有所有者或管理员能生成。请只粘贴到自己的设备。")
+                                                + " 获取授权码。只有所有者或管理员能生成。请只粘贴到自己的设备。")
                                 .setPositiveButton("知道了", null)
                                 .setNeutralButton("查看图解", (d, i) -> open(GUIDE + "#key"))
                                 .show());
@@ -448,36 +466,6 @@ public final class MainActivity extends Activity {
         if (request == 48 && code == RESULT_OK && data != null) receive(data.getData());
     }
 
-    private Bitmap read(Uri u) throws IOException {
-        if (Build.VERSION.SDK_INT >= 28) {
-            ImageDecoder.Source src = ImageDecoder.createSource(getContentResolver(), u);
-            return ImageDecoder.decodeBitmap(
-                    src,
-                    (decoder, info, source) -> {
-                        int w = info.getSize().getWidth(), h = info.getSize().getHeight();
-                        if (w < 20 || h < 20 || w > 35000 || h > 35000)
-                            throw new IllegalArgumentException();
-                        decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
-                        float f = Math.min(1f, 3000f / Math.max(w, h));
-                        decoder.setTargetSize(
-                                Math.max(1, (int) (w * f)), Math.max(1, (int) (h * f)));
-                    });
-        }
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inJustDecodeBounds = true;
-        try (InputStream in = getContentResolver().openInputStream(u)) {
-            BitmapFactory.decodeStream(in, null, o);
-        }
-        if (o.outWidth < 20 || o.outHeight < 20 || o.outWidth > 35000 || o.outHeight > 35000)
-            throw new IOException();
-        o.inJustDecodeBounds = false;
-        o.inSampleSize = 1;
-        while (Math.max(o.outWidth, o.outHeight) / o.inSampleSize > 3000) o.inSampleSize *= 2;
-        try (InputStream in = getContentResolver().openInputStream(u)) {
-            return BitmapFactory.decodeStream(in, null, o);
-        }
-    }
-
     private boolean active(int t) {
         return t == ticket && !isFinishing() && !isDestroyed();
     }
@@ -495,6 +483,7 @@ public final class MainActivity extends Activity {
             return;
         }
         int job = ++ticket;
+        stage = REVIEW;
         results = null;
         batch = null;
         preview = null;
@@ -503,16 +492,9 @@ public final class MainActivity extends Activity {
         add(body, new ProgressBar(this), 52);
         worker.execute(
                 () -> {
-                    try {
-                        Bitmap b = read(uri);
-                        if (b == null) throw new IOException();
+                    try (ReceiptImage source = ReceiptImage.open(getContentResolver(), uri)) {
                         if (rules == null) rules = new RuleEngine(getAssets().open("rules.json"));
-                        Text first =
-                                Tasks.await(
-                                        ocr.process(InputImage.fromBitmap(b, 0)),
-                                        35,
-                                        TimeUnit.SECONDS);
-                        String text = order(first);
+                        String text = source.recognize(ocr, 1f);
                         List<RuleEngine.Draft> original;
                         try {
                             original = rules.parse(text);
@@ -525,23 +507,12 @@ public final class MainActivity extends Activity {
                         for (RuleEngine.Draft d : original)
                             if (d.amount.matches("[0-9]{3,}") || d.amount.isEmpty()) reread = true;
                         if (reread) {
-                            float scale =
-                                    Math.max(b.getWidth(), b.getHeight()) > 2350 ? 0.78f : 1.18f;
-                            Bitmap scaled =
-                                    Bitmap.createScaledBitmap(
-                                            b,
-                                            Math.round(b.getWidth() * scale),
-                                            Math.round(b.getHeight() * scale),
-                                            true);
+                            float scale = source.secondScale();
                             try {
-                                Text other =
-                                        Tasks.await(
-                                                ocr.process(InputImage.fromBitmap(scaled, 0)),
-                                                35,
-                                                TimeUnit.SECONDS);
+                                String other = source.recognize(ocr, scale);
                                 chosen =
                                         RuleEngine.reconcile(
-                                                original, rules.parse(order(other)), scale > 1);
+                                                original, rules.parse(other), scale > 1);
                             } catch (InterruptedException ex) {
                                 Thread.currentThread().interrupt();
                                 return;
@@ -553,57 +524,25 @@ public final class MainActivity extends Activity {
                             }
                         } else for (RuleEngine.Draft d : original) RuleEngine.correctSuffix(d);
                         final List<RuleEngine.Draft> output = chosen;
-                        ByteArrayOutputStream encoded = new ByteArrayOutputStream();
-                        if (!b.compress(Bitmap.CompressFormat.JPEG, 80, encoded))
-                            throw new IOException();
-                        final LedgerClient.Batch fresh =
-                                new LedgerClient.Batch(encoded.toByteArray());
+                        ReceiptImage.Attachment photo = source.attachment();
+                        final LedgerClient.Batch fresh = new LedgerClient.Batch(photo.jpeg);
                         runOnUiThread(
                                 () -> {
                                     if (active(job)) {
                                         batch = fresh;
-                                        preview = b;
+                                        preview = photo.preview;
                                         results = output;
                                         showResults();
                                     }
                                 });
+                    } catch (ReceiptImage.TooLarge e) {
+                        message(job, "图片超出本机处理能力，请分屏截图后逐张分享。");
                     } catch (IOException | SecurityException e) {
                         message(job, "这次分享没有附上可读图片。请点下方按钮从相册选一张图。");
                     } catch (Exception | StackOverflowError e) {
                         message(job, "无法识别这张截图，请换一张清晰的单笔订单图。");
                     }
                 });
-    }
-
-    private String order(Text text) {
-        ArrayList<Text.Line> lines = new ArrayList<>();
-        for (Text.TextBlock block : text.getTextBlocks())
-            for (Text.Line l : block.getLines()) if (l.getBoundingBox() != null) lines.add(l);
-        Collections.sort(
-                lines,
-                (a, b) ->
-                        Integer.compare(
-                                a.getBoundingBox().centerY(), b.getBoundingBox().centerY()));
-        if (lines.isEmpty()) return text.getText();
-        StringBuilder out = new StringBuilder();
-        int start = 0;
-        while (start < lines.size()) {
-            Rect base = lines.get(start).getBoundingBox();
-            int j = start + 1;
-            while (j < lines.size()) {
-                Rect next = lines.get(j).getBoundingBox();
-                if (next.centerY() - base.centerY() > Math.min(base.height(), next.height()) * .55)
-                    break;
-                j++;
-            }
-            List<Text.Line> cohort = lines.subList(start, j);
-            Collections.sort(
-                    cohort,
-                    (a, b) -> Integer.compare(a.getBoundingBox().left, b.getBoundingBox().left));
-            for (Text.Line l : cohort) out.append(l.getText()).append('\n');
-            start = j;
-        }
-        return out.toString();
     }
 
     private CheckBox check(String name) {
@@ -702,6 +641,11 @@ public final class MainActivity extends Activity {
                             done ? GREEN : d.review ? 0xff99511e : MUTED,
                             false),
                     5);
+            if (!done && batch.failedIndex == index)
+                add(
+                        center,
+                        label(batch.unconfirmed ? "待核实 · 请先查飞书" : "写入失败", 13, 0xff993e15, true),
+                        5);
             if (!done && !d.hint.isEmpty()) add(center, label(d.hint, 12, 0xff99511e, false), 5);
             card.addView(center, new LinearLayout.LayoutParams(0, -2, 1));
             TextView a = label(d.amount.isEmpty() ? "补金额" : "¥" + d.amount, 18, GREEN, true);
@@ -779,6 +723,7 @@ public final class MainActivity extends Activity {
             }
         int job = ++ticket;
         busy = true;
+        stage = SUBMITTED;
         LedgerConfig target = config;
         LedgerClient.Batch sending = batch;
         List<RuleEngine.Draft> items = results;
@@ -804,6 +749,7 @@ public final class MainActivity extends Activity {
                                     showResults();
                                     return;
                                 }
+                                stage = CONFIRMED;
                                 String destination = batch.url(target);
                                 header("已记账 " + batch.saved.size() + " 笔", "飞书已确认写入，每笔都附有这张截图。");
                                 for (Integer i : batch.saved.keySet()) {

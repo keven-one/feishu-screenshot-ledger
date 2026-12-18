@@ -3,12 +3,14 @@ package io.github.kevenone.feishuledger;
 import static org.junit.Assert.*;
 
 import android.content.*;
+import android.graphics.*;
 import android.net.Uri;
 import android.os.*;
 import android.provider.MediaStore;
 import android.view.*;
 import android.widget.*;
 
+import androidx.exifinterface.media.ExifInterface;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -117,11 +119,27 @@ public final class DeviceTest {
                         InstrumentationRegistry.getInstrumentation()
                                 .getContext()
                                 .getAssets()
-                                .open(file);
+                                .open(file.equals("long") ? "multi.png" : file);
                 OutputStream out = r.openOutputStream(sample)) {
-            byte[] part = new byte[8192];
-            int n;
-            while ((n = in.read(part)) > 0) out.write(part, 0, n);
+            if (file.equals("long")) {
+                Bitmap sampleImage = BitmapFactory.decodeStream(in);
+                Bitmap page = Bitmap.createBitmap(1080, 10000, Bitmap.Config.RGB_565);
+                Canvas canvas = new Canvas(page);
+                canvas.drawColor(Color.WHITE);
+                canvas.drawBitmap(sampleImage, 0, 3240, null);
+                Paint paint = new Paint();
+                paint.setColor(Color.RED);
+                canvas.drawRect(0, 0, 1080, 80, paint);
+                paint.setColor(Color.BLUE);
+                canvas.drawRect(0, 9920, 1080, 10000, paint);
+                assertTrue(page.compress(Bitmap.CompressFormat.PNG, 100, out));
+                page.recycle();
+                sampleImage.recycle();
+            } else {
+                byte[] part = new byte[8192];
+                int n;
+                while ((n = in.read(part)) > 0) out.write(part, 0, n);
+            }
         }
         return new Intent(app, MainActivity.class)
                 .setAction(Intent.ACTION_SEND)
@@ -153,6 +171,8 @@ public final class DeviceTest {
     }
 
     private static final class Local implements LedgerClient.Transport {
+        volatile int imageWidth, imageHeight;
+        volatile boolean bothEdges;
         final AtomicInteger reads = new AtomicInteger(),
                 photos = new AtomicInteger(),
                 rows = new AtomicInteger();
@@ -167,6 +187,22 @@ public final class DeviceTest {
                         "{\"code\":0,\"data\":{\"items\":[{\"field_name\":\"商家\",\"type\":1},{\"field_name\":\"金额\",\"type\":2},{\"field_name\":\"分类\",\"type\":3},{\"field_name\":\"收支\",\"type\":3},{\"field_name\":\"成员\",\"type\":1},{\"field_name\":\"付款截图\",\"type\":17}]}}";
             } else if (path.contains("/medias/")) {
                 assertTrue(body.length > 1000);
+                int start = 0;
+                while (start < body.length - 1
+                        && !(body[start] == (byte) 255 && body[start + 1] == (byte) 216)) start++;
+                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                BitmapFactory.decodeByteArray(body, start, body.length - start, bounds);
+                imageWidth = bounds.outWidth;
+                imageHeight = bounds.outHeight;
+                bounds.inJustDecodeBounds = false;
+                bounds.inSampleSize = 4;
+                Bitmap pic =
+                        BitmapFactory.decodeByteArray(body, start, body.length - start, bounds);
+                bothEdges =
+                        Color.red(pic.getPixel(1, 1)) > 230
+                                && Color.blue(pic.getPixel(1, pic.getHeight() - 2)) > 230;
+                pic.recycle();
                 photos.incrementAndGet();
                 reply = "{\"code\":0,\"data\":{\"file_token\":\"testPicture\"}}";
             } else {
@@ -217,6 +253,8 @@ public final class DeviceTest {
             s.onActivity(
                     a -> {
                         assertNotNull(find(a, "已选 1 笔"));
+                        assertNotNull(find(a, "第 2 笔"));
+                        assertNotNull(find(a, "待核实"));
                         click(a, "全选");
                         assertNotNull(find(a, "已选 0 笔"));
                         click(a, "全选");
@@ -230,6 +268,105 @@ public final class DeviceTest {
                     a -> {
                         assertNotNull(find(a, "查看账单"));
                         assertNotNull(find(a, "完成"));
+                    });
+            // Recreating the activity must not replay the SEND intent after opening Feishu.
+            s.recreate();
+            s.onActivity(
+                    a -> {
+                        assertNull(find(a, "正在读取截图"));
+                        assertNull(find(a, "核对明细"));
+                        assertNotNull(find(a, "打开收支明细"));
+                        assertNotNull(find(a, "上次已完成记账"));
+                    });
+            assertEquals(3, local.rows.get());
+        }
+    }
+
+    @Test
+    public void restoredShareNeverDefaultsToReplayingAllRows() throws Exception {
+        Assume.assumeTrue(Build.VERSION.SDK_INT >= 29);
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(share("multi.png"))) {
+            waitFor(s, "核对明细");
+            s.onActivity(
+                    a -> {
+                        click(a, "全选");
+                        assertNotNull(find(a, "已选 0 笔"));
+                    });
+            s.recreate();
+            s.onActivity(
+                    a -> {
+                        assertNull(find(a, "正在读取截图"));
+                        assertNull(find(a, "已选 2 笔"));
+                        assertNotNull(find(a, "页面已重新打开"));
+                        assertNotNull(find(a, "选择一张截图"));
+                    });
+        }
+    }
+
+    @Test
+    public void legacyAndModernDecodersHonorJpegOrientation() throws Exception {
+        File demo = File.createTempFile("orientation", ".jpg", app.getCacheDir());
+        try {
+            Bitmap input = Bitmap.createBitmap(160, 90, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(input);
+            c.drawColor(Color.BLUE);
+            Paint p = new Paint();
+            p.setColor(Color.RED);
+            c.drawRect(0, 0, 80, 90, p);
+            try (FileOutputStream stream = new FileOutputStream(demo)) {
+                assertTrue(input.compress(Bitmap.CompressFormat.JPEG, 95, stream));
+            }
+            input.recycle();
+            ExifInterface exif = new ExifInterface(demo.getPath());
+            exif.setAttribute(
+                    ExifInterface.TAG_ORIENTATION,
+                    Integer.toString(ExifInterface.ORIENTATION_ROTATE_90));
+            exif.saveAttributes();
+            byte[] data = new byte[(int) demo.length()];
+            try (DataInputStream stream = new DataInputStream(new FileInputStream(demo))) {
+                stream.readFully(data);
+            }
+            try (ReceiptImage source = ReceiptImage.decode(data, data.length)) {
+                Bitmap preview = source.attachment().preview;
+                assertEquals(90, preview.getWidth());
+                assertEquals(160, preview.getHeight());
+                assertTrue(Color.red(preview.getPixel(20, 30)) > 235);
+                assertTrue(Color.blue(preview.getPixel(20, 130)) > 235);
+                preview.recycle();
+            }
+        } finally {
+            assertTrue(demo.delete());
+        }
+    }
+
+    @Test
+    public void longScreenshotResolvesTwoOrdersAndKeepsBothEdgesInOneAttachment() throws Exception {
+        Assume.assumeTrue(Build.VERSION.SDK_INT >= 29);
+        store.write(LedgerConfig.from(CODE, "小林", URL));
+        Local local = new Local();
+        try (ActivityScenario<MainActivity> s = ActivityScenario.launch(share("long"))) {
+            waitFor(s, "核对明细");
+            s.onActivity(
+                    a -> {
+                        assertNotNull(find(a, "已选 2 笔"));
+                        assertNotNull(find(a, "青禾服饰旗舰店"));
+                        assertNotNull(find(a, "云朵便利店"));
+                        assertNotNull(find(a, "¥68.80"));
+                        assertNotNull(find(a, "¥12.50"));
+                        a.client = new LedgerClient(local);
+                        click(a, "记入飞书");
+                    });
+            waitFor(s, "已写入 1 笔");
+            assertEquals(1, local.photos.get());
+            assertTrue(
+                    "decoded whole attachment " + local.imageWidth + " x " + local.imageHeight,
+                    local.imageWidth >= 540 && local.imageHeight >= 5000);
+            assertTrue("both markers must survive", local.bothEdges);
+            s.recreate();
+            s.onActivity(
+                    a -> {
+                        assertNotNull(find(a, "上次可能只写入"));
+                        assertNull(find(a, "正在读取截图"));
                     });
         }
     }

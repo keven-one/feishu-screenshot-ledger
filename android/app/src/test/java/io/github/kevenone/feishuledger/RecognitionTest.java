@@ -43,6 +43,74 @@ public final class RecognitionTest {
     }
 
     @Test
+    public void equalPriceOrdersWithUnknownShopsStaySelectedAndFlagged() throws Exception {
+        List<RuleEngine.Draft> rows =
+                engine.parse("已签收\n商店一\n实付 ¥29.90\n申请售后\n已签收\n商店二\n实付 ¥29.90\n确认收货");
+        assertEquals(2, rows.size());
+        for (RuleEngine.Draft d : rows) {
+            assertEquals("29.90", d.amount);
+            assertTrue(d.selected);
+            if ("商家未识别".equals(d.shop)) assertTrue(d.review);
+        }
+    }
+
+    @Test
+    public void reorderedSecondPassCannotTransplantAnotherOrdersShop() {
+        RuleEngine.Draft a = new RuleEngine.Draft("春晓书店", "29.90", "购物", "支出", false);
+        RuleEngine.Draft b = new RuleEngine.Draft("轻舟文具店", "11.80", "购物", "支出", false);
+        RuleEngine.Draft secondB = new RuleEngine.Draft("轻舟文具店", "11.80", "购物", "支出", false);
+        RuleEngine.Draft secondA = new RuleEngine.Draft("春晓书店", "29.90", "购物", "支出", false);
+        List<RuleEngine.Draft> rows =
+                RuleEngine.reconcile(Arrays.asList(a, b), Arrays.asList(secondB, secondA), true);
+        assertEquals(2, rows.size());
+        assertEquals("春晓书店", rows.get(0).shop);
+        assertEquals("29.90", rows.get(0).amount);
+        assertEquals("轻舟文具店", rows.get(1).shop);
+        assertEquals("11.80", rows.get(1).amount);
+        for (RuleEngine.Draft d : rows) assertTrue(d.selected && d.review);
+    }
+
+    @Test
+    public void fullOrdersFollowedByCroppedPriceDoNotMakeAnExtraPayment() throws Exception {
+        List<RuleEngine.Draft> rows =
+                engine.parse(
+                        "全部订单\n"
+                                + "商城 团购 服务\n"
+                                + "全部 待支付 待发货1 待收货3\n"
+                                + "春晓的小店\n"
+                                + "打包中\n"
+                                + "儿童羽绒外套\n"
+                                + "¥139.90\n"
+                                + "连帽羽绒服/140\n"
+                                + "x1\n"
+                                + "7天无理由退货\n"
+                                + "实付 ¥139.90\n"
+                                + "打包中 预计后天送达\n"
+                                + "更多 申请退款 修改地址 联系商家\n"
+                                + "QUID童装推荐\n"
+                                + "QUID童装\n"
+                                + "已提前发货\n"
+                                + "QUID羽绒服\n"
+                                + "¥108.90\n"
+                                + "x1\n"
+                                + "实付 ¥108.90\n"
+                                + "已提前发货 预计明天送达\n"
+                                + "更多 申请售后 查看物流 确认收货\n"
+                                + "初雪服饰馆\n"
+                                + "已签收\n"
+                                + "厚款花纱拉绒帽\n"
+                                + "¥159.00\n"
+                                + "x1\n"
+                                + "7天无理由退货");
+        assertEquals(2, rows.size());
+        assertEquals("春晓的小店", rows.get(0).shop);
+        assertEquals("139.90", rows.get(0).amount);
+        assertEquals("QUID童装", rows.get(1).shop);
+        assertEquals("108.90", rows.get(1).amount);
+        assertTrue(rows.get(0).selected && rows.get(1).selected);
+    }
+
+    @Test
     public void insufficientTextIsAnEditableDraft() throws Exception {
         List<RuleEngine.Draft> rows = engine.parse("未完整显示的订单");
         assertEquals(1, rows.size());
@@ -81,5 +149,18 @@ public final class RecognitionTest {
         RuleEngine.Draft legit = new RuleEngine.Draft("多多便便利店", "1.00", "购物", "支出", false);
         RuleEngine.correctSuffix(legit);
         assertEquals("多多便便利店", legit.shop);
+    }
+
+    @Test
+    public void repeatedLargeIntegerSuggestsDecimalCheckButKeepsSelection() throws Exception {
+        String screenshot = "支付成功\n¥1250\n青禾咖啡店\n支付方式 零钱\n完成";
+        List<RuleEngine.Draft> pair =
+                RuleEngine.reconcile(engine.parse(screenshot), engine.parse(screenshot), true);
+        assertEquals(1, pair.size());
+        RuleEngine.Draft d = pair.get(0);
+        assertEquals("1250", d.amount);
+        assertTrue(d.hint.contains("小数点"));
+        assertTrue(d.review && d.selected);
+        assertFalse(engine.parse(screenshot.replace("1250", "125.00")).get(0).hint.contains("小数点"));
     }
 }

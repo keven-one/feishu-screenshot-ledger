@@ -24,5 +24,6 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
+    implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
 }

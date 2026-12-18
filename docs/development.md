@@ -6,7 +6,8 @@
 
 - `ios/ScreenshotLedger.plist` 是未填写个人信息的完整快捷指令源文件。编辑时保留动作 UUID 和引用顺序。公开版的三个导入问题绑定到各自的「文本」，每个文本前紧挨一条注释。
 - `scripts/sync-rules.py` 从源文件中取本地文字解析动作，移除无关提示并缩短引用。安卓 `RuleEngine` 只解释自己的动作白名单，规则文件不含网络动作或账户信息。
-- 安卓 `MainActivity` 接收单张 `image/*` 的 `ACTION_SEND`，或者调用系统文件选择器。ML Kit 提取文字，按行与位置排序。多笔或读数可疑时会尝试另一个缩放比例。解析和网络操作在工作线程进行。
+- 安卓 `MainActivity` 接收单张 `image/*` 的 `ACTION_SEND`，或者调用系统文件选择器。ML Kit 提取文字，按行与位置排序。多笔或读数可疑时会尝试另一个缩放比例。解析和网络操作在工作线程进行。页面重建时只恢复处理阶段的提示，避免重新处理上一次分享。
+- `ReceiptImage` 在内存中读取同一份图片。直立的长截图可按重叠区域分段识别，文字行按中心位置分配给对应区域，再单独生成整张压缩附件。处理尺寸受手机内存限制。旧版安卓使用 AndroidX ExifInterface 处理 JPEG 方向。
 - `LedgerConfig` 仅接受中国版飞书独立多维表格网址，去掉无关查询参数。`LedgerStore` 使用 Android Keystore 的 AES-GCM 密钥加密保存三个设置。`HttpsTransport` 使用固定的 HTTPS 接口域名，关闭重定向。用户输入的网址不会成为授权请求的目标。
 - `LedgerClient` 先上传一张 JPEG，再按选中明细逐条写入。同一批次中记录飞书已确认的行。`client_token` 使用图片和明细标识生成，部分失败时复用已上传附件，跳过已成功的原始索引。没有后台轮询、长期待发送队列或跨页面查重。进程终止时先在飞书确认结果。
 - `template/FeishuLedger.base` 仅包含可导入的空白结构与月份参数。`skills/setup-feishu-ledger` 提供通过官方飞书 CLI 新建同等结构的可选途径，不接受用户已有表的链接作为写入目标。
@@ -22,7 +23,7 @@ python3 scripts/export-guide.py
 python3 skills/setup-feishu-ledger/scripts/create_ledger.py --plan
 ```
 
-修改本地识别规则时，同时更新动作区间和对应测试，再运行 `python3 scripts/sync-rules.py` 生成安卓资源。修改后要确认没有把网络动作、密钥或账本设置放入该文件。
+修改本地识别规则时，同时更新动作区间和对应测试。同步脚本会检查列表取项、正则替换、条件和换行拆分等属性，遇到未支持的行为时应先更新安卓解释器，再运行 `python3 scripts/sync-rules.py` 生成安卓资源。修改后要确认没有把网络动作、密钥或账本设置放入该文件。
 
 ## iPhone
 

@@ -42,6 +42,8 @@ public final class LedgerClientTest {
             types.add(type);
             String result = answers.remove();
             if (result.equals("timeout")) throw new IOException(CODE);
+            if (result.startsWith("HTTP "))
+                throw new HttpsTransport.HttpError(Integer.parseInt(result.substring(5)));
             return result.getBytes(StandardCharsets.UTF_8);
         }
     }
@@ -285,6 +287,54 @@ public final class LedgerClientTest {
             assertFalse(f.toString().contains(CODE));
             assertTrue(b.saved.isEmpty());
             assertEquals(2, t.paths.size());
+        }
+    }
+
+    @Test
+    public void rejectedRowsAndUnconfirmedRowsNameOriginalIndex() {
+        for (int status : new int[] {400, 401, 403, 404, 413, 429, 408, 502}) {
+            Fake t = new Fake();
+            Collections.addAll(t.answers, UPLOAD, success(1), "HTTP " + status);
+            LedgerClient.Batch b = new LedgerClient.Batch(IMAGE);
+            LedgerClient.Failure fault =
+                    assertThrows(
+                            LedgerClient.Failure.class,
+                            () -> new LedgerClient(t).save(config(), b, orders()));
+            assertEquals("HTTP " + status, status == 408 || status >= 500, fault.uncertain);
+            assertTrue(fault.getMessage(), fault.getMessage().contains("第 2 笔"));
+            assertEquals(Collections.singletonMap(0, "recTest1"), b.saved);
+            assertFalse(fault.getMessage().contains(CODE));
+        }
+    }
+
+    @Test
+    public void invalidTableIsNotReportedAsConnectionProblem() {
+        Fake t = new Fake();
+        t.answers.add("HTTP 404");
+        LedgerClient.Failure f =
+                assertThrows(LedgerClient.Failure.class, () -> new LedgerClient(t).check(config()));
+        assertTrue(f.getMessage().contains("流水表"));
+        assertFalse(f.uncertain);
+    }
+
+    @Test
+    public void errorBodyHasALimitAndOnlyNumericCodesCanEscape() {
+        String raw = "{\"code\":1254001,\"msg\":\"" + CODE + "\"}";
+        HttpsTransport.HttpError err =
+                HttpsTransport.HttpError.read(
+                        400,
+                        new java.io.ByteArrayInputStream(raw.getBytes(StandardCharsets.UTF_8)));
+        assertEquals("1254001", err.numericCode);
+        assertFalse(err.toString().contains(CODE));
+        for (String text :
+                new String[] {raw + " ".repeat(8500), "{\"code\":\"" + CODE + "\"}", "not json"}) {
+            HttpsTransport.HttpError other =
+                    HttpsTransport.HttpError.read(
+                            400,
+                            new java.io.ByteArrayInputStream(
+                                    text.getBytes(StandardCharsets.UTF_8)));
+            assertEquals("", other.numericCode);
+            assertEquals(400, other.status);
         }
     }
 }

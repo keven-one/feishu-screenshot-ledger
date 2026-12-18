@@ -75,7 +75,7 @@ final class RuleEngine {
                     regex[i] = Pattern.compile(pattern, flags);
                 } catch (PatternSyntaxException ex) {
                     throw new IllegalArgumentException(
-                            "rule " + (i + 34) + " " + ex.getDescription());
+                            "local rule " + (i + 1) + " " + ex.getDescription());
                 }
             }
         }
@@ -114,7 +114,7 @@ final class RuleEngine {
             out.add(new Draft(shop, amount, cat, "支出", true));
         }
         for (Draft d : out) {
-            if (d.shop.isEmpty() || d.shop.equals("待补商家")) {
+            if (d.shop.isEmpty() || d.shop.equals("待补商家") || d.shop.equals("商家未识别")) {
                 d.shop = "商家未识别";
                 d.review = true;
             }
@@ -125,6 +125,9 @@ final class RuleEngine {
             if (!d.amount.matches("[0-9]{1,8}(?:\\.[0-9]{1,2})?")) {
                 d.amount = "";
                 d.review = true;
+            } else if (d.amount.matches("[0-9]{3,}")) {
+                d.review = true;
+                d.hint = "读到整数金额，请核对小数点";
             }
         }
         return out;
@@ -146,6 +149,22 @@ final class RuleEngine {
         return shorter.shop.equals(longer.shop.substring(0, longer.shop.length() - 4) + "便利店");
     }
 
+    // Positions can shift when a scale misses one order and picks up a different one.
+    // Never splice a shop from one row onto another row's price.
+    private static boolean mayPair(List<Draft> a, List<Draft> b, int i) {
+        if (a.size() == 1) return true;
+        Draft x = a.get(i), y = b.get(i);
+        if (x.shop.equals(y.shop)) return true;
+        for (int j = 0; j < a.size(); j++) {
+            if (j == i) continue;
+            if (!x.shop.equals("商家未识别") && x.shop.equals(b.get(j).shop)) return false;
+            if (!y.shop.equals("商家未识别") && y.shop.equals(a.get(j).shop)) return false;
+        }
+        if (x.amount.isEmpty() || y.amount.isEmpty()) return false;
+        return new java.math.BigDecimal(x.amount).compareTo(new java.math.BigDecimal(y.amount)) == 0
+                || x.amount.replace(".", "").equals(y.amount.replace(".", ""));
+    }
+
     static List<Draft> reconcile(List<Draft> a, List<Draft> b, boolean sharper) {
         for (Draft d : a) correctSuffix(d);
         for (Draft d : b) correctSuffix(d);
@@ -157,8 +176,15 @@ final class RuleEngine {
             }
             return result;
         }
+        boolean[] paired = new boolean[a.size()];
+        for (int i = 0; i < a.size(); i++) paired[i] = mayPair(a, b, i);
         for (int i = 0; i < a.size(); i++) {
             Draft x = a.get(i), y = b.get(i);
+            if (!paired[i]) {
+                x.review = true;
+                x.hint = "两次识别的订单对应不上，请比对原图";
+                continue;
+            }
             if (x.amount.isEmpty() && !y.amount.isEmpty()) {
                 x.amount = y.amount;
                 x.review = true;
@@ -364,7 +390,8 @@ final class RuleEngine {
                     case "ask":
                         review = true;
                         v = value(p.opt("WFAskActionDefaultAnswer"));
-                        if (plain(v).isEmpty() && (i + 34) == 482) v = one("商家未识别");
+                        if (plain(v).isEmpty() && p.optBoolean("LedgerMerchantFallback"))
+                            v = one("商家未识别");
                         if (plain(v).isEmpty()) stop = true;
                         break;
                     case "alert":

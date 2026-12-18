@@ -29,6 +29,8 @@ final class LedgerClient {
         final Map<Integer, String> saved = new LinkedHashMap<>();
         final byte[] jpeg;
         private String file, destination;
+        int failedIndex = -1;
+        boolean unconfirmed;
 
         Batch(byte[] jpeg) {
             this.jpeg = jpeg;
@@ -78,9 +80,18 @@ final class LedgerClient {
             }
             return reply.getJSONObject("data");
         } catch (HttpsTransport.HttpError e) {
-            if (e.status == 401 || e.status == 403) throw reject("授权码失效或无权限。请从当前账本重新获取授权码。");
-            if (e.status == 429) throw reject("飞书请求过于频繁。请稍后重试。");
-            throw unconfirmed(row);
+            if (e.status < 400 || e.status >= 500 || e.status == 408) throw unconfirmed(row);
+            String info =
+                    "（HTTP "
+                            + e.status
+                            + (e.numericCode.isEmpty() ? "" : "，飞书错误码 " + e.numericCode)
+                            + "）";
+            if (e.status == 401 || e.status == 403) throw reject("授权码失效或无权限。请从当前账本重新获取授权码。" + info);
+            if (e.status == 429) throw reject("飞书请求过于频繁。请稍后重试。" + info);
+            if (e.status == 404) throw reject("找不到目标流水表或资源。请核对「收支明细」网址。" + info);
+            if (e.status == 413) throw reject("截图太大，请分屏截图后重试。" + info);
+            if (e.status == 409) throw reject("本次请求有冲突，请先查看飞书流水。" + info);
+            throw reject("飞书未接受请求，请检查流水表网址、字段和权限。" + info);
         } catch (IOException | JSONException | RuntimeException e) {
             throw unconfirmed(row);
         }
@@ -231,6 +242,15 @@ final class LedgerClient {
             b.file = upload(config, b.jpeg);
             b.destination = config.tablePath();
         }
-        for (int i : queue) b.saved.put(i, post(config, b, rows.get(i), i));
+        b.failedIndex = -1;
+        for (int i : queue) {
+            try {
+                b.saved.put(i, post(config, b, rows.get(i), i));
+            } catch (Failure e) {
+                b.failedIndex = i;
+                b.unconfirmed = e.uncertain;
+                throw new Failure("第 " + (i + 1) + " 笔 · " + e.getMessage(), e.uncertain);
+            }
+        }
     }
 }

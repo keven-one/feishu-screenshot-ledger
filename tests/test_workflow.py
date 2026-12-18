@@ -1,10 +1,13 @@
 """Regression checks for the shared shortcut. No account, network or Apple apps required."""
 
+import copy
 import json
 import plistlib
 import re
+import runpy
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 wf = plistlib.loads((ROOT / "ios/ScreenshotLedger.plist").read_bytes())
@@ -48,12 +51,19 @@ class WorkflowTests(unittest.TestCase):
         )
 
     def test_no_private_defaults_and_two_writes(self):
-        self.assertEqual(wf["WFWorkflowInputContentItemClasses"], ["WFImageContentItem"])
+        self.assertEqual(
+            wf["WFWorkflowInputContentItemClasses"], ["WFImageContentItem"]
+        )
         self.assertEqual(wf["WFWorkflowTypes"], ["ActionExtension"])
-        self.assertNotRegex(str(wf), r"(?i)(?:pt-|cli_|ou_|[.]feishu.cn/base/|/Users/)[\w.-]{6,}")
+        self.assertNotRegex(
+            str(wf), r"(?i)(?:pt-|cli_|ou_|[.]feishu.cn/base/|/Users/)[\w.-]{6,}"
+        )
         self.assertEqual(names.count("downloadurl"), 2)
         for name, p in zip(names, params):
-            if "VariableName': 'Token'" in str(p) and name not in ("setvariable", "text.match"):
+            if "VariableName': 'Token'" in str(p) and name not in (
+                "setvariable",
+                "text.match",
+            ):
                 self.assertEqual(name, "downloadurl")
             if name == "downloadurl":
                 self.assertEqual(p["WFHTTPMethod"], "POST")
@@ -79,8 +89,57 @@ class WorkflowTests(unittest.TestCase):
                         groups.pop()
         self.assertFalse(groups)
 
+    def test_sync_rejects_unsupported_action_settings(self):
+        extract = runpy.run_path(str(ROOT / "scripts/sync-rules.py"))["extract"]
+        for name, key, value in [
+            ("getitemfromlist", "WFItemSpecifier", "Last Item"),
+            ("text.replace", "WFReplaceTextRegularExpression", False),
+            ("text.split", "WFTextSeparator", "Spaces"),
+            ("count", "WFCountType", "Words"),
+            ("text.match.getgroup", "WFGetGroupType", "All Groups"),
+            ("conditional", "WFCondition", 4),
+            ("choosefromlist", "WFChooseFromListActionSelectAll", False),
+        ]:
+            with self.subTest(action=name, key=key):
+                changed = copy.deepcopy(wf)
+                index = next(
+                    i
+                    for i in range(names.index("extracttextfromimage"), len(names))
+                    if names[i] == name and key in params[i]
+                )
+                changed["WFWorkflowActions"][index]["WFWorkflowActionParameters"][
+                    key
+                ] = value
+                with (
+                    patch("plistlib.loads", return_value=changed),
+                    self.assertRaises(SystemExit),
+                ):
+                    extract()
+
+    def test_merchant_fallback_follows_variable_reference(self):
+        extract = runpy.run_path(str(ROOT / "scripts/sync-rules.py"))["extract"]
+        shifted = copy.deepcopy(wf)
+        shifted["WFWorkflowActions"].insert(0, copy.deepcopy(actions[0]))
+        with patch("plistlib.loads", return_value=shifted):
+            graph = json.loads(extract())
+        points = [
+            i
+            for i, (name, p) in enumerate(graph)
+            if name == "ask" and p.get("LedgerMerchantFallback")
+        ]
+        self.assertEqual(len(points), 1)
+        ask = points[0]
+        name, params_next = graph[ask + 1]
+        self.assertEqual(name, "setvariable")
+        self.assertEqual(params_next["WFVariableName"], "商家")
+        self.assertEqual(
+            params_next["WFInput"]["Value"]["OutputUUID"], graph[ask][1]["UUID"]
+        )
+
     def test_android_rules_are_data_only(self):
-        data = (ROOT / "android/app/src/main/assets/rules.json").read_text(encoding="utf8")
+        data = (ROOT / "android/app/src/main/assets/rules.json").read_text(
+            encoding="utf8"
+        )
         self.assertEqual(len(json.loads(data)), 776)
         self.assertNotRegex(
             data, r"downloadurl|WFURL|file_token|base-api\.feishu\.cn|Authorization"
