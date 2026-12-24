@@ -14,7 +14,7 @@ iPhone 轻点背面三下，安卓下拉点「截图记账」。手机识别付�
 
 - 新建账本 → [下载空白模板](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/FeishuLedger.base) · [看电脑步骤](#电脑建账)
 - 家人已有账本 → [受邀后取自己的授权码](#获取授权码)
-- 已有授权码和网址 → [设置 iPhone](#苹果手机) · [设置安卓](#安卓手机)
+- 手机设置 → [iPhone 三击](#苹果手机) · [安卓下拉](#安卓手机)
 
 [国内下载与同版图解](https://cnb.cool/jietujizhang/download#README-ov-file)
 
