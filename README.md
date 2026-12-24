@@ -1,67 +1,222 @@
 # 截图记账
 
-截一张付款凭证或订单列表，把金额、商家、分类和整张压缩截图记进**你自己的飞书多维表格**。支持 iPhone 轻点背面、安卓下拉截屏和两端的系统分享。家人可共用一本，朋友各自导入。中文界面，无广告，无需 AI 账号、付费模型或自建服务器。
+iPhone 轻点背面三下，安卓下拉点「截图记账」。手机识别付款截图，把金额、商家和分类记进你的飞书账本。
 
-[图文安装指南](docs/setup.md)　·　[下载最新版本](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest)　·　[隐私说明](PRIVACY.md)
+免登录下载。**首次设置要用电脑**，以后记账只用手机。
 
-## 第一次用
+### [iPhone 直接下载快捷指令](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger.shortcut)
 
-| 在哪里 | 下载什么 | 怎么做 |
-| --- | --- | --- |
-| 电脑上的飞书 | [空白账本 .base](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/FeishuLedger.base) | 用自己的账户打开「多维表格」，点「导入 Excel/在线表格」，导入为一份新文件。 |
-| iPhone | [中文安装包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-iPhone.zip) 或 [单条快捷指令](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger.shortcut) | 打开指令，填下方三项。绑定轻点背面三下，或从「照片」共享一张图。 |
-| 安卓 | [ARM64 小包，约 9.7 MB](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android-arm64-v8a.apk) · [通用包，约 22.3 MB](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk) | 选一个安装。连接账本，点「下拉截屏设置」。在付款页下拉，点「截图记账」并按系统提示允许截屏。 |
+用 Safari 点「下载」。先保存，备好授权码和网址再打开。**不用解压**。
 
-大多数近年的安卓手机可先选 ARM64，不确定架构或提示不兼容就选通用包。两种包都含离线中文识别库，安装时会解压。在未安装 Google Play 服务的原生 Android 13 模拟器上已通过断网识别测试。已装旧版安卓正式包的用户可直接覆盖升级，无需先卸载。
+### [安卓直接下载通用 APK](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk)
 
-**每个家庭只需要导入一次。** iPhone 和[安卓完整安装包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.zip)都附有空白账本。受邀家人可跳过导入，直接在同一本账上获取自己的授权码。
+用手机浏览器下载，点下载记录里的 APK 安装。装好就能选图试识别。
 
-想分享给朋友？把[安装指南](docs/setup.md)发给对方即可。对方下载模板并在自己的飞书中导入，就有了独立的账本。无需分享你的账本链接或填过授权码的指令。
+- 新建账本 → [下载空白模板](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/FeishuLedger.base) · [看电脑步骤](#电脑建账)
+- 家人已有账本 → [受邀后取自己的授权码](#获取授权码)
+- 已有授权码和网址 → [设置 iPhone](#苹果手机) · [设置安卓](#安卓手机)
 
-### 手机填哪三项？
+[国内下载与同版图解](https://cnb.cool/jietujizhang/download#README-ov-file)
 
-1. **飞书授权码（Key）**。电脑打开自己的账本，右上角「拼图」→「自定义插件」→「获取授权码」。粘贴 `pt-` 开头的整段。需要所有者或管理员权限。
-2. **记账人称呼**。比如「小林」或「妈妈」，留空沿用飞书显示名。这里只填昵称。
-3. **流水表网址**。电脑浏览器打开「家庭流水」→「收支明细」，复制含 `/base/` 与 `table=tbl…` 的完整网址，建议保留 `view=vew…`。目前支持中国版飞书的独立多维表格。
+点下载没反应？复制本页链接，在 Safari 或手机自带浏览器中打开。下面是放大的操作示意图。
 
-请只分享本仓库的空白版本。填过授权码的指令、家庭截图和私人账本链接不要上传到 GitHub 或发给 AI。
+## 电脑建账
 
-<img src="docs/images/ios-fields.png" width="285" alt="iPhone 设置示意，每项附近都有说明"> <img src="docs/images/android-review.png" width="247" alt="安卓核对多笔订单，默认全选"> <img src="docs/images/android-success.png" width="247" alt="写入后可查看账单或完成">
+### 1. 把模板导入飞书
 
-## 两个平台的使用区别
+在电脑浏览器打开本页，[下载 FeishuLedger.base](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/FeishuLedger.base)。保留文件后缀，无需双击打开。
 
-| 功能 | iPhone | 安卓 |
-| --- | --- | --- |
-| 入口 | 轻点背面三下，或共享照片 | Android 7 起可下拉截屏。Android 6 起支持分享或选图 |
-| 文字识别 | 系统「从图像提取文本」 | 随 APK 安装的 ML Kit 中文模型 |
-| 清晰单笔 | 可以直接写入 | 下拉截屏可直记。分享和选图要点「记入飞书」 |
-| 金额不确定 | 从候选金额中点选一个，也能手动输入 | 核对页直接点金额按钮，再点「记入飞书」 |
-| 多笔 | 默认勾选，可逐项取消，最多选 9 笔 | 默认勾选，可联动全选和逐项修改 |
-| 成功后 | 「查看账单」打开 Safari，或「完成」 | 「查看账单」打开系统链接，或「完成」 |
+登录自己的中国版飞书，进「多维表格」首页。点 **导入 Excel/在线表格**，选刚下载的文件，导入为新的多维表格。每个家庭只需导入一次。
 
-**认出了几个价格，选哪个？** 实付、合计会优先列出。菜品价、优惠和总价在同一张图里时，点你要记的那个金额。一张图里能分清的多笔订单仍然默认全选，每单各记一笔。没有可选金额时才会直接要求输入。
+<img src="docs/steps/import.png" width="420" alt="多维表格首页，点导入 Excel 或在线表格，选择 FeishuLedger.base">
 
-**同一餐只记一次。** 还在加菜时，点餐页只有一笔明确金额，会预填餐费并标注「未结账」。如果想记最终支出，等付款后再截微信账单。比如原价 88.60 元，优惠 2 元，账单上显示 −86.60，就记 86.60 元。两张不同截图不会自动合并。
+导入后会看到「家庭流水」「月度报表」「收支看板」。流水是空的，月报里的 12 行月份请保留。
 
-**安卓怎么少点几下？** 在「下拉截屏设置」打开「清晰单笔直接记入飞书」，把「截图记账」拖到快捷设置第一页。按系统提示允许一次截屏即可。如果系统能给应用快捷方式绑定手势，可试选「截当前屏记账」。各品牌支持情况不同，无法统一保证背面三击。详见[安卓设置图解](docs/setup.md#android)。
+<a id="key"></a>
 
-识别在设备上执行。两端使用同一套基础文字规则，安卓另有多次读数核对。金额、商家和分类都可能读错。**每条记录附整张压缩图**，账本成员可看到图里没选的订单、地址等信息。需要时先遮挡，再从相册分享。
+## 获取授权码
 
-同一张图重试会复用按明细生成的请求编号，不能保证绝无重复。不会查询过往消费做跨页面查重。微信付款凭证已记过的订单，在购物列表里请手动取消勾选。网络中断时先看飞书，避免重记。
+### 2. 在账本右上角找拼图
 
-## 空白模板包含什么
+用电脑打开刚导入的账本。家人请用自己的飞书账号打开受邀的那一本，确认有管理权限。
 
-- 「家庭流水」有收支明细视图，最新记录排在前面，下载时 0 笔。
-- 「月度报表」按飞书**入账时间**统计本月及前 11 个月，包含收支、结余、笔数和 10 类支出。请保留 12 行月份参数。
-- 「收支看板」含本月收入、支出、结余、分类和成员分布、每月收支与结余趋势，共 7 个图表。
+点右上角的拼图图标，找 **自定义插件**。
 
-<img src="docs/images/month.png" width="690" alt="两条示例消费如何汇总到本月，实际下载文件无流水">
+<img src="docs/steps/pluginmenu.png" width="420" alt="点账本右上角的拼图，再选自定义插件">
 
-飞书的权限、容量和使用条件由各自账号决定。项目不会收取识别或订阅费用。iPhone 以 iOS 18 为目标，安卓最低 Android 6。可查看[实测范围和仍需真机检查的部分](docs/verification.md)。
+点 **获取授权码**，复制 `pt-` 开头的完整内容。只填在自己的设备上，不要发到群里、评论区或在线转码网站。
 
-## 其他下载与开发
+<img src="docs/steps/auth.png" width="420" alt="点获取授权码，再复制自己的整段授权码">
 
-[离线图文指南](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/Quickstart.html) · [带模板的安卓安装包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.zip) · [可选建账 Skill](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/setup-feishu-ledger.zip) · [校验值](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/SHA256SUMS)
+- 找不到入口？在电脑端打开账本，看看插件市场右上角的「开发资源」。
+- 显示 `has no permission`？确认当前账号是账本所有者或有管理权限。「可编辑」可能不够。[家人怎么加入](#家人共享)
+
+### 3. 复制收支明细的网址
+
+在**同一个账本**里，左侧点 **家庭流水**，再点 **收支明细**。看到商家、金额、分类这些列再复制。
+
+<img src="docs/steps/view.png" width="420" alt="先选家庭流水，再选收支明细视图">
+
+复制浏览器最上方的**完整网址**，保留问号后面的内容。
+
+- Windows 先按 `Ctrl+L` 全选网址，再按 `Ctrl+C` 复制。
+- Mac 先按 `⌘L` 全选网址，再按 `⌘C` 复制。
+
+<img src="docs/steps/address.png" width="420" alt="地址格式示意，复制整条网址，保留 table 和 view 参数">
+
+检查网址里有没有 `/base/` 和 `table=tbl`。如果只有分享短链、`/wiki/` 或看板地址，回到收支明细，在浏览器打开独立的多维表格。**不要照抄图里的省略号**。
+
+## 手机填哪三项
+
+先备好这三项，打开手机上的安装文件后再填。
+
+1. **飞书授权码**　粘贴第 2 步的整段授权码。
+2. **记账人称呼**　只填昵称，例如「小林」，最多 20 个字。可留空，默认用飞书显示名。
+3. **流水表网址**　粘贴第 3 步的完整网址。
+
+<img src="docs/steps/inputs.png" width="420" alt="按顺序填自己的授权码、可选昵称和完整流水表网址">
+
+**怎么从电脑复制到手机？** 可以把两个页面都留着，填到哪一栏就复制哪一项。Mac 和 iPhone 登录同一个 Apple 账户，开启 Wi-Fi、蓝牙和「接力」，在 Mac 复制后立即在 iPhone 粘贴。[通用剪贴板说明](https://support.apple.com/zh-cn/102430)
+
+其他设备可以用自己已有的密码管理器，分开保存这两项再在手机上复制。也可以对照电脑输入授权码，注意大小写。第二栏只填称呼。
+
+接下来只看你的手机 → [iPhone](#苹果手机) · [安卓](#安卓手机)
+
+<a id="iphone"></a>
+
+## 苹果手机
+
+### 1. 打开下载的快捷指令
+
+[用 Safari 下载快捷指令](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger.shortcut)。下载后，点 Safari 的下载按钮，打开 `ScreenshotLedger.shortcut`。找不到时，打开「文件」App，搜索 `ScreenshotLedger`。
+
+<img src="docs/steps/file.png" width="420" alt="在下载项里轻点 ScreenshotLedger.shortcut">
+
+按提示设置快捷指令，依次填 **授权码 → 称呼 → 网址**，完成添加。[对照三栏示意图](#手机填哪三项)
+
+在「快捷指令」App 里找到新卡片。若名称是 `ScreenshotLedger`，可以改成「截图记账」。
+
+### 2. 让轻点三下运行它
+
+打开 **设置 → 辅助功能 → 触控 → 轻点背面 → 轻点三下**。也可以在设置里搜「轻点背面」。
+
+点进「轻点三下」后，在**新页面**往下滑到「快捷指令」，点刚添加的那一条。右边出现勾就好了。别选系统的「截屏」，它只会截图。
+
+<img src="docs/steps/back.png" width="420" alt="轻点三下，在快捷指令分组选中自己添加的截图记账">
+
+### 3. 在付款页试一次
+
+**请用一笔确实想记的消费。** 清晰的单笔可以直接入账，每笔都会附上整张压缩截图，家人也能看到图上的地址和其他订单。
+
+停在付款成功页，快速轻点手机背面三下，保持页面不动。首次按系统提示允许取图和连接 `base-api.feishu.cn`。
+
+**已有截图，或找不到「轻点背面」？** 在「照片」选一张 → 共享 → 选刚加的快捷指令。需要遮挡隐私时，先打码再共享。两种方法选一种就好。
+
+[接着看怎么确认入账](#确认入账) · [填错了怎么改](#修改设置)
+
+<a id="android"></a>
+
+## 安卓手机
+
+### 1. 安装并打开应用
+
+[下载通用 APK](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk)。打开浏览器「下载」或文件管理的「下载」目录，点 `ScreenshotLedger-Android.apk`，按提示安装「截图记账」。
+
+如果系统询问是否允许从这个来源安装，请先核对文件来自本项目。仅在确认来源后，按系统提示给当前浏览器或文件管理器临时授权，装完可关闭。遇到风险警告请先停止安装。
+
+想先试试？**未连接账本时**点「选择一张截图」，看它读出的商家和金额。返回首页即可。
+
+### 2. 连接自己的账本
+
+点 **连接飞书账本**，按顺序填授权码、称呼和完整网址，再点 **检查并保存**。[对照三栏示意图](#手机填哪三项)
+
+首页显示「已连接飞书」就对了。这一步只检查表头，不会写一笔测试账。
+
+<img src="docs/steps/androidlink.png" width="420" alt="在截图记账首页点连接飞书账本，未连接时也可选择一张截图">
+
+### 3. 把按钮放进下拉面板
+
+打开 **下拉截屏设置**。「清晰单笔直接记入飞书」默认勾选。想每笔先核对，就点一下取消勾选。
+
+- **安卓 13 及以上**　点「添加按钮」，再按系统提示确认。
+- **安卓 7 至 12**　点「保存」。从屏幕顶部下拉两次，点编辑或铅笔，把「截图记账」拖到常用区。新版没看到按钮也可以这样做。
+- **安卓 6**　直接用下方的相册方法。
+
+<img src="docs/steps/pin.png" width="420" alt="安卓 13 及以上在下拉截屏设置里点添加按钮">
+
+### 4. 回到付款页试一次
+
+选一笔还没记过的消费。**每笔会附上完整截图**。如果图里有隐私，请先打码，再用下方相册方法。
+
+停在付款成功页，从顶部下拉两次，点 **截图记账**。部分手机要从右上角下拉打开控制中心，没看到就左右翻页。首次若出现「截取当前屏幕」，点「继续」。
+
+<img src="docs/steps/androidtile.png" width="420" alt="付款页下拉，点截图记账按钮">
+
+如有范围选项，选 **整个屏幕**，再点「允许」或「立即开始」。应用只取一张图。开启直记后，清晰的单笔会自动入账。
+
+<img src="docs/steps/permission.png" width="420" alt="系统提示时选择整个屏幕并允许截屏">
+
+**相册方法**　分享图片到「截图记账」，或在应用里点「选择一张截图」。两种方式都要核对后点「记入飞书」。
+
+## 确认入账
+
+- **让你选数字**　点最终实付金额。比如原价 20 元、优惠 2 元，选 18 元。
+- **识别到多笔**　默认都勾上。取消已记过或不需要的订单，iPhone 点「完成」，安卓点「记入飞书」。每笔单独一行，都附整张截图。iPhone 一次最多选 9 笔。
+- **看到「已记账」**　点 **查看账单**。如需登录，请用有账本权限的飞书账号。
+
+<img src="docs/steps/payment.png" width="420" alt="看到已记账提示后，点查看账单">
+
+在「家庭流水 → 收支明细」核对最新一行的金额、商家、分类和记账人。识别有误时，直接点对应的单元格修改。
+
+进「月度报表」看本月分类合计，进「收支看板」看图表。月份按**写入飞书的时间**计算。
+
+**没看到成功提示？** 先查最新流水再试。微信付款页和订单页不会互相查重，同一笔只记一次。
+
+## 修改设置
+
+**iPhone**　打开「快捷指令」，在卡片右上角点 **···**。找到开头三个白色「文本」，只改对应的内容。上面的黄色说明不用动。点卡片中间会直接运行。
+
+<img src="docs/steps/edit.png" width="420" alt="在快捷指令卡片点省略号，改称呼时只改第二个文本">
+
+**安卓**　在「账本设置」里改完，再点「检查并保存」。改昵称只影响之后记的账。
+
+<a id="family"></a>
+
+## 家人共享
+
+账本所有者在飞书右上角点「分享」，只邀请信任的家人。每人用**自己的授权码和称呼**，共用同一条流水表网址。要让家人自行生成授权码，需要管理权限，这也允许对方修改分享权限。
+
+给朋友分享时，发本教程即可。朋友自己导入空白模板，不要把已填授权码的指令或你的账本链接发出去。
+
+## 常见问题
+
+**需要付费或开通 AI 吗？** 这个工具免费，不用申请 AI 账号。文字识别在手机上完成，写入时会把明细和整张压缩截图上传到你自己的飞书。飞书的容量和权限取决于账号版本。
+
+**只看到两个输入框？** 可能是已经指定账本的家用版。想自己建账，请下载本页提供的三栏版。
+
+**点餐时记过了，付款后还要记吗？** 不用。只想记实付就等付完再截。已记了「未结账」的金额，直接去流水里改成最终付款金额即可。
+
+**安卓能用背面手势吗？** 如果手机允许把手势绑定到应用快捷方式，可以试选「截当前屏记账」。只支持打开应用的机型请用下拉按钮。
+
+## 其他下载
+
+[带模板的 iPhone 压缩包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-iPhone.zip) · [安卓压缩包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.zip) · [安卓 ARM64 小包](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android-arm64-v8a.apk) · [离线简版图解](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/Quickstart.html)
+
+更新时沿用原账本。重新添加快捷指令前先确认能找回原来的三项设置，更新后检查轻点三下的绑定。
+
+官方帮助 · [导入飞书](https://www.feishu.cn/hc/zh-CN/articles/360049067854) · [iPhone 下载项](https://support.apple.com/zh-cn/102440) · [轻点背面](https://support.apple.com/zh-cn/111772) · [安卓安装权限](https://support.google.com/android/answer/9457058?hl=zh-Hans)
+
+## 项目说明
+
+iPhone 使用系统「从图像提取文本」，安卓使用 APK 自带的 ML Kit 中文识别库。识别在手机上完成，结果可能有误。重复提交同一张图会尝试复用请求编号，仍请在重试前检查最新流水。
+
+模板的「月度报表」覆盖本月与前 11 个月，包含收支、结余、笔数和 10 类支出。「收支看板」有 7 个图表。iPhone 以 iOS 18 为目标，安卓最低 Android 6。
+
+[详细安装与排错](docs/setup.md) · [隐私说明](PRIVACY.md) · [实测范围](docs/verification.md) · [版本与下载](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest)
+
+## 开发与许可
+
+[可选建账 Skill](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/setup-feishu-ledger.zip) · [校验值](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/SHA256SUMS)
 
 普通用户按图文指南导入即可。需要脚本建账的开发者可以查看[安装 Skill](skills/setup-feishu-ledger/SKILL.md)。导入模板与脚本建账二选一。
 
