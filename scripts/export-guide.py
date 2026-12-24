@@ -11,12 +11,12 @@ html = (root / "docs/guide.html").read_text(encoding="utf-8")
 
 
 def image(m):
-    data = (root / "docs/images" / m[1]).read_bytes()
+    data = (root / "docs/steps" / m[1]).read_bytes()
     return 'src="data:image/png;base64,' + base64.b64encode(data).decode("ascii") + '"'
 
 
-html = re.sub('src="images/([a-z-]+[.]png)"', image, html)
-if "<script" in html or "<input" in html or 'src="images/' in html:
+html = re.sub('src="steps/([a-z-]+[.]png)"', image, html)
+if "<script" in html or "<input" in html or 'src="steps/' in html:
     raise SystemExit("检查离线指南的图片和输入项。")
 out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "build/Quickstart.html"
 out.parent.mkdir(parents=True, exist_ok=True)
