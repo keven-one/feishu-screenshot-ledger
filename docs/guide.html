@@ -74,15 +74,16 @@ footer { padding-top:20px; border-top:1px solid var(--rule); margin-top:36px }
 <p>iPhone 轻点背面三下，安卓下拉点「截图记账」。手机识别金额、商家和分类，记到自己的飞书账本。</p>
 <nav aria-label="切换教程版本"><a aria-controls="手机版" href="#手机版">手机版</a><a aria-controls="电脑版" href="#电脑版">电脑版</a></nav>
 <section aria-label="手机版" class="guide phone" id="手机版" tabindex="-1"><h2>手机版</h2>
-<p>先下载，再建账。<strong>首次取授权码和流水网址需要电脑</strong>。已有这两项？直接看 <a href="#苹果手机">iPhone 设置</a> 或 <a href="#安卓手机">安卓设置</a>。</p>
+<p><strong>第一栏的 Key 怎么填？</strong> 它是你自己这份飞书账本的授权码。首次配置请用电脑取码，在手机上填写。</p>
+<p><strong><a href="#获取授权码">① 电脑获取授权码</a>　→　<a href="#填入授权码">② 手机填入授权码</a></strong></p>
 <p class="download" id="iphone-直接下载快捷指令"><a href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger.shortcut">iPhone 直接下载快捷指令</a></p>
-<p>用 Safari 下载，先保存，填资料时再打开。无需解压。</p>
+<p>用 Safari 下载，无需解压。打开后第一问就要填授权码。<a href="#苹果手机">iPhone 安装步骤</a></p>
 <p class="download" id="安卓直接下载通用-apk"><a href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger-Android.apk">安卓直接下载通用 APK</a></p>
-<p>用手机浏览器下载，点下载记录里的 APK 安装。未连接账本也能试识别。</p>
+<p>用手机浏览器下载，点下载记录里的 APK 安装。<a href="#安卓手机">安卓连接步骤</a></p>
 <p class="note">点下载没反应？用 Safari 或手机自带浏览器打开<a href="https://cnb.cool/jietujizhang/download#README-ov-file">腾讯 CNB 下载页</a>。</p>
 <ul class="start">
 <li>第一次用 → <a href="#手机建账">手机复制账本</a> · <a href="#电脑建账">电脑建账</a></li>
-<li>已经有账本 → <a href="#获取授权码">电脑取授权码</a> · <a href="#手机填哪三项">手机填哪三项</a></li>
+<li>已经有账本 → <a href="#手机填哪三项">手机填哪三项</a> · <a href="#复制流水表网址">复制流水表网址</a></li>
 <li>家人邀请了你 → <a href="#家人共享">家人共享</a>，不用重复建账。</li>
 </ul>
 <h2 id="手机建账">手机建账</h2>
@@ -110,21 +111,41 @@ footer { padding-top:20px; border-top:1px solid var(--rule); margin-top:36px }
 <li>刚切换时可能暂时显示 0 条，等几秒再看。若只有横线，先切到「收支看板」，再切回「月度报表」。</li>
 <li>安卓飞书的复制流程尚未实测。找不到「创建副本」或重开后月报仍是 0 条，请看 <a href="#电脑建账">电脑建账</a>。已有流水时先保留原账本。</li>
 </ul>
-<p><strong>复制成功？</strong> 现在用电脑 <a href="#获取授权码">获取授权码和流水网址</a>。不需要再导入文件。</p>
-<h2 id="手机填哪三项">手机填哪三项</h2>
-<p>从电脑拿到资料后，在手机上按这个顺序填。</p>
+<p><strong>已复制成功？</strong> 不用再导入。下一步先在电脑上 <a href="#获取授权码">获取授权码</a>，再把它填进手机的第一栏。</p>
+<h2 id="填入授权码">填入授权码</h2>
+<p>拿到的 Key 应该以 <code>pt-</code> 开头。<strong>连同这个前缀一起粘贴整段</strong>。不要只输入 <code>pt-</code>，也不要粘贴飞书网址或登录验证码。<a href="#获取授权码">还没拿到？看取码截图</a></p>
+<h3 id="怎么把码从电脑带到手机">怎么把码从电脑带到手机？</h3>
+<ul>
+<li><strong>Mac 和 iPhone</strong>　两台设备登录同一 Apple 账户，开启 Wi-Fi、蓝牙和「接力」。在 Mac 复制，马上在 iPhone 的输入框长按，点「粘贴」。<a href="https://support.apple.com/zh-cn/102430">通用剪贴板说明</a></li>
+<li><strong>Windows 或其他组合</strong>　可用自己已有的密码管理器在两台设备间同步。也可以对照电脑逐字输入，注意大小写。不要把授权码发到群里或交给在线转码网站。</li>
+</ul>
+<p>先把授权码填好，再复制流水网址，避免第二次复制覆盖第一项。</p>
+<h3 id="iphone-首次安装">iPhone 首次安装</h3>
+<p>打开下载的 <code>ScreenshotLedger.shortcut</code>，按提示设置。看到 <strong>「1 飞书授权码（Key，必填）」</strong> 时，点说明下方的输入框，长按 → <strong>粘贴</strong>，再继续下一问。后两问分别填 <a href="#手机填哪三项">称呼和流水表网址</a>。</p>
+<h3 id="iphone-已经添加了快捷指令">iPhone 已经添加了快捷指令</h3>
 <ol type="1">
-<li><strong>飞书授权码</strong>　粘贴「获取授权码」复制出的完整内容。</li>
-<li><strong>记账人称呼</strong>　填昵称，例如「小林」，最多 20 个字。留空默认用飞书显示名。</li>
-<li><strong>流水表网址</strong>　粘贴自己账本「收支明细」的完整网址。<strong>不要填公开模板的链接。</strong></li>
+<li>打开「快捷指令」App →「所有快捷指令」，找到「截图记账」或 <code>ScreenshotLedger</code>。</li>
+<li>点卡片<strong>右上角的 ···</strong> 进入编辑。点卡片中间会直接运行。</li>
+<li>找到开头写着「1 飞书授权码」的黄色说明。点它**正下方第一个白色「文本」**的内容区。原来有旧码就先全选，再粘贴新码。黄色说明保持原样。</li>
+<li>第二个「文本」填称呼，第三个填流水网址。核对后点「完成」。只补填授权码，无需重新安装或重新绑定三击。</li>
 </ol>
-<p><strong>怎么从电脑复制到手机？</strong> 可以把两个页面都留着，填到哪一栏就复制哪一项。Mac 和 iPhone 登录同一个 Apple 账户，开启 Wi-Fi、蓝牙和「接力」，在 Mac 复制后立即在 iPhone 粘贴。<a href="https://support.apple.com/zh-cn/102430">通用剪贴板说明</a></p>
-<p>其他设备可以用自己已有的密码管理器，分开保存这两项再在手机上复制。也可以对照电脑输入授权码，注意大小写。第二栏只填称呼。</p>
-<p>接下来只看你的手机 → <a href="#苹果手机">iPhone</a> · <a href="#安卓手机">安卓</a></p>
+<h3 id="安卓">安卓</h3>
+<p>打开「截图记账」→「连接飞书账本」。已经连接过就进「账本设置」。长按第一栏 <strong>「飞书授权码（Key）」</strong>，点「粘贴」。下方的「去哪里获取授权码？」可以随时查看取码步骤。</p>
+<p><img alt="安卓账本设置，红框内粘贴完整授权码，下面可点开获取说明" height="410" src="steps/androidcode.png" width="1044"/></p>
+<p>填完称呼和流水网址，点 <strong>检查并保存</strong>。看到「已连接飞书」即可。若要更换授权码，请粘贴新码，留空会沿用已保存的码。</p>
+<h2 id="手机填哪三项">手机填哪三项</h2>
+<ol type="1">
+<li><strong>飞书授权码（必填）</strong>　只在第一栏填一次。<a href="#获取授权码">电脑取码</a> · <a href="#填入授权码">手机粘贴位置</a></li>
+<li><strong>记账人称呼（选填）</strong>　填昵称，例如「小林」，最多 20 个字。留空默认用飞书显示名。</li>
+<li><strong>流水表网址（必填）</strong>　粘贴同一本账里「收支明细」的完整网址。<a href="#复制流水表网址">看复制步骤</a>。<strong>不要填公开模板的链接。</strong></li>
+</ol>
+<p>继续设置 → <a href="#苹果手机">iPhone 轻点三下</a> · <a href="#安卓手机">安卓下拉按钮</a></p>
 <h2 id="苹果手机"><span id="iphone"></span>苹果手机</h2>
 <h3 id="1-打开下载的快捷指令">1. 打开下载的快捷指令</h3>
 <p><a href="https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger.shortcut">用 Safari 下载快捷指令</a>。下载后，点 Safari 的下载按钮，打开 <code>ScreenshotLedger.shortcut</code>。找不到时，打开「文件」App，搜索 <code>ScreenshotLedger</code>。</p>
-<p>按提示设置快捷指令，依次填 <strong>授权码 → 称呼 → 网址</strong>，完成添加。<a href="#手机填哪三项">对照填写说明</a></p>
+<p><strong>第一问「飞书授权码（Key，必填）」</strong>　用电脑打开自己的账本，点右上角拼图 → 自定义插件 → 获取授权码。回到 iPhone，长按第一问的输入框，把 <code>pt-</code> 开头的整段粘贴进去。</p>
+<p><a href="#获取授权码">看电脑取码截图</a> · <a href="#填入授权码">已添加，怎么补填</a></p>
+<p><strong>第二问</strong>填自己的称呼，可留空。<strong>第三问</strong>粘贴 <a href="#复制流水表网址">收支明细的完整网址</a>，再完成添加。</p>
 <p>在「快捷指令」App 里找到新卡片。若名称是 <code>ScreenshotLedger</code>，可以改成「截图记账」。</p>
 <h3 id="2-让轻点三下运行截图记账">2. 让轻点三下运行截图记账</h3>
 <p>先把快捷指令添加到 iPhone。然后打开 <strong>设置</strong>，跟着红框操作。</p>
@@ -157,7 +178,8 @@ footer { padding-top:20px; border-top:1px solid var(--rule); margin-top:36px }
 <h3 id="2-连接自己的账本">2. 连接自己的账本</h3>
 <p>首页点 <strong>连接飞书账本</strong>。</p>
 <p><img alt="安卓首页，点连接飞书账本" height="972" src="steps/androidhome.png" width="1044"/></p>
-<p>按顺序填授权码、称呼和完整网址，再点 <strong>检查并保存</strong>。<a href="#手机填哪三项">对照填写说明</a></p>
+<p>第一栏长按粘贴 <code>pt-</code> 开头的完整授权码，第二栏填称呼，第三栏粘贴流水网址。点 <strong>检查并保存</strong>。</p>
+<p><a href="#获取授权码">看电脑取码截图</a> · <a href="#填入授权码">看手机粘贴位置</a> · <a href="#复制流水表网址">复制流水表网址</a></p>
 <p><img alt="在账本设置填好三项，再点检查并保存" height="1188" src="steps/androidform.png" width="1044"/></p>
 <p>首页显示「已连接飞书」就对了。这一步只检查表头，不会写一笔测试账。</p>
 <h3 id="3-把按钮放进下拉面板">3. 把按钮放进下拉面板</h3>
@@ -189,7 +211,7 @@ footer { padding-top:20px; border-top:1px solid var(--rule); margin-top:36px }
 <p>进「月度报表」看本月分类合计，进「收支看板」看图表。月份按<strong>写入飞书的时间</strong>计算。</p>
 <p><strong>没看到成功提示？</strong> 先查最新流水再试。微信付款页和订单页不会互相查重，同一笔只记一次。</p>
 <h2 id="修改设置">修改设置</h2>
-<p><strong>iPhone</strong>　打开「快捷指令」，在卡片右上角点 <strong>···</strong>。找到开头三个白色「文本」，只改对应的内容。上面的黄色说明不用动。点卡片中间会直接运行。</p>
+<p><strong>iPhone</strong>　卡片右上角「···」→ 第一个白色「文本」改授权码，第二个改称呼，第三个改流水网址。<a href="#填入授权码">查看补填步骤</a></p>
 <p><strong>安卓</strong>　在「账本设置」里改完，再点「检查并保存」。改昵称只影响之后记的账。</p>
 </section><section aria-label="电脑版" class="guide desktop" id="电脑版" tabindex="-1"><h2>电脑版</h2>
 <p><a href="#手机版">切回手机版</a>　｜　<a href="#获取授权码">已有账本，直接取码</a></p>
@@ -210,20 +232,30 @@ footer { padding-top:20px; border-top:1px solid var(--rule); margin-top:36px }
 <p>左侧点 <strong>月度报表</strong>，应看到从「本月」到「11 个月前」的 12 行。家庭流水为空，月报里的行请保留。</p>
 <p><img alt="左栏月度报表与右边近 12 个月视图" height="179" src="steps/pcmonth.png" width="552"/></p>
 <h2 id="获取授权码"><span id="key"></span>获取授权码</h2>
-<h3 id="1-用电脑打开自己的账本">1. 用电脑打开自己的账本</h3>
-<p>用与手机相同的飞书账号打开你<strong>复制、导入或受邀管理的账本</strong>。不要在公开模板里取码。以下两项必须来自同一本账。</p>
-<p>点右上角的 <strong>拼图图标</strong>，位置在铃铛左边。</p>
-<p><img alt="分享按钮右侧，点铃铛左边的拼图图标" height="61" src="steps/pcplugin.png" width="341"/></p>
-<p>在打开的面板底部点 <strong>自定义插件</strong>。</p>
-<p><img alt="插件面板右下方的自定义插件" height="91" src="steps/pccustom.png" width="417"/></p>
-<p>点 <strong>获取授权码</strong>，复制 <code>pt-</code> 开头的完整内容。只填在自己的设备上，不要发到群聊或评论区。</p>
-<p><img alt="自定义插件中点获取授权码" height="115" src="steps/pcauth.png" width="417"/></p>
+<p><strong>Key 就是飞书为这份账本生成的授权码。</strong> 从自己的账本里取，填进手机第一栏。公开安装包不含授权码，也不用申请 AI 服务。</p>
+<h3 id="1-在电脑上打开自己的账本">1. 在电脑上打开自己的账本</h3>
+<p>登录 <a href="https://my.feishu.cn/base/">飞书多维表格首页</a>，在最近访问中点开你保存的<strong>副本</strong>。家人请打开受邀管理的账本。还没有账本？先 <a href="#手机建账">手机复制</a> 或 <a href="#电脑建账">电脑建账</a>。请勿在公开模板里取码。</p>
+<h3 id="2-点右上角的拼图">2. 点右上角的拼图</h3>
+<p>在账本页面找到「分享」按钮，点铃铛左边的 <strong>拼图图标</strong>。</p>
+<p><img alt="账本页面右上角，点铃铛左边的拼图图标" height="61" src="steps/pcplugin.png" width="341"/></p>
+<h3 id="3-点自定义插件">3. 点「自定义插件」</h3>
+<p>在打开的面板<strong>最下方</strong>，点右侧的「自定义插件」。</p>
+<p><img alt="插件面板底部，右边是自定义插件" height="91" src="steps/pccustom.png" width="417"/></p>
+<h3 id="4-点获取授权码复制整段">4. 点「获取授权码」，复制整段</h3>
+<p>点面板上方「查看源代码」旁边的 <strong>获取授权码</strong>。无需新增插件或填写服务地址。</p>
+<p><img alt="自定义插件面板顶部，点获取授权码" height="115" src="steps/pcauth.png" width="417"/></p>
+<p>在弹窗里按提示操作。如果有「启用」开关，先确认已开启。点「复制」，保留从 <code>pt-</code> 到最后一个字符的全部内容。<strong>授权码只给自己用</strong>，不要把弹窗截图发给别人。</p>
+<h3 id="5-先粘贴到手机第一栏">5. 先粘贴到手机第一栏</h3>
 <ul>
-<li>找不到入口？看看插件市场右上角的「开发资源」。</li>
-<li>显示 <code>has no permission</code>？请确认自己是所有者或管理员。<a href="#家人共享">家人如何加入</a></li>
+<li><strong>iPhone 正在安装</strong>　点第一问「飞书授权码」下面的输入框，长按 → 粘贴。</li>
+<li><strong>iPhone 已装好</strong>　快捷指令卡片右上角「···」→ 第一段黄色说明下方的白色「文本」→ 粘贴 → 完成。</li>
+<li><strong>安卓</strong>　「连接飞书账本」→ 第一栏「飞书授权码」→ 长按粘贴。</li>
 </ul>
-<h3 id="2-复制收支明细的网址">2. 复制收支明细的网址</h3>
-<p>左侧点 <strong>家庭流水</strong>，再点上方 <strong>收支明细</strong>。确认表头有「商家」「金额」等列。</p>
+<p><a href="#填入授权码">查看手机粘贴步骤</a> · <a href="#复制流水表网址">已填好，继续复制第三栏网址</a></p>
+<p><strong>显示 <code>has no permission</code>？</strong> 先确认当前打开的是自己的副本。只有账本所有者或管理员能生成授权码，家人仅有「可编辑」权限时请联系所有者。<a href="#家人共享">家人如何加入</a></p>
+<p><strong>提示授权码无效？</strong> 核对第一栏是否完整，第三栏网址是否来自同一本账。换了账本时，需要在新账本里重新取码。</p>
+<h2 id="复制流水表网址">复制流水表网址</h2>
+<p><strong>第二栏是称呼，网址填在第三栏。</strong> 在刚刚取码的同一个账本里，左侧点 <strong>家庭流水</strong>，再点上方 <strong>收支明细</strong>。确认表头有「商家」「金额」等列。</p>
 <p><img alt="左侧选家庭流水，上方选收支明细" height="160" src="steps/pcview.png" width="472"/></p>
 <p>复制浏览器地址栏里的<strong>完整网址</strong>，保留问号后面的内容。</p>
 <ul>
@@ -231,8 +263,7 @@ footer { padding-top:20px; border-top:1px solid var(--rule); margin-top:36px }
 <li>Mac 先按 <code>⌘L</code>，再按 <code>⌘C</code>。</li>
 </ul>
 <p>检查网址中有没有 <code>/base/</code> 和 <code>table=tbl</code>。只有分享短链、<code>/wiki/</code> 或看板地址时，回到收支明细，在浏览器打开独立的多维表格。</p>
-<h3 id="3-回手机完成设置">3. 回手机完成设置</h3>
-<p><a href="#手机填哪三项">三栏分别填什么</a>　｜　<a href="#苹果手机">iPhone 三击</a>　｜　<a href="#安卓手机">安卓下拉</a></p>
+<p>回到手机，把网址粘贴到第三栏。iPhone 完成添加，安卓点「检查并保存」。<a href="#手机填哪三项">三栏填写顺序</a> · <a href="#苹果手机">iPhone 三击</a> · <a href="#安卓手机">安卓下拉</a></p>
 </section><h2 id="家人共享"><span id="share"></span>家人共享</h2>
 <p>账本所有者在飞书右上角点「分享」，只邀请信任的家人。每人用<strong>自己的授权码和称呼</strong>，共用同一条流水表网址。要让家人自行生成授权码，需要管理权限，这也允许对方修改分享权限。</p>
 <p>给朋友分享时，发本教程即可。朋友自行复制空白账本或导入模板，不要把已填授权码的指令或你的账本链接发出去。</p>
