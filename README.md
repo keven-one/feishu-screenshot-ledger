@@ -2,7 +2,7 @@
 
 iPhone 轻点背面三下，安卓下拉点「截图记账」。手机识别付款截图，把金额、商家和分类记进你的飞书账本。
 
-免登录下载。**首次设置要用电脑**，以后记账只用手机。
+安装文件免登录下载。**iPhone 可在飞书里复制账本**。首次取授权码、复制流水网址请用电脑。
 
 ### [iPhone 直接下载快捷指令](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/ScreenshotLedger.shortcut)
 
@@ -12,7 +12,8 @@ iPhone 轻点背面三下，安卓下拉点「截图记账」。手机识别付�
 
 用手机浏览器下载，点下载记录里的 APK 安装。装好就能选图试识别。
 
-- 新建账本 → [下载空白模板](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/FeishuLedger.base) · [看电脑步骤](#电脑建账)
+- 手机建账 → [打开空白模板](https://my.feishu.cn/base/TOD7bnbVTa5PQZsfHUtcMdmznXe) · [复制步骤](#手机建账)
+- 电脑备用 → [下载 .base](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/FeishuLedger.base) · [导入步骤](#电脑建账)
 - 家人已有账本 → [受邀后取自己的授权码](#获取授权码)
 - 手机设置 → [iPhone 三击](#苹果手机) · [安卓下拉](#安卓手机)
 
@@ -20,9 +21,33 @@ iPhone 轻点背面三下，安卓下拉点「截图记账」。手机识别付�
 
 点下载没反应？复制本页链接，在 Safari 或手机自带浏览器中打开。下面是放大的操作示意图。
 
+## 手机建账
+
+### 1. 复制一份自己的账本
+
+在 iPhone 上用飞书 App 打开[空白账本](https://my.feishu.cn/base/TOD7bnbVTa5PQZsfHUtcMdmznXe)，登录自己的账号。如果先打开网页，选「在飞书中打开」。每个家庭只需建一本。家人已经邀请你时，直接去[获取授权码](#获取授权码)。
+
+1. 点右上角 **··· → 更多 → 创建副本**。如果菜单里已有「创建副本」，直接点它。
+2. 如有「复制范围」，选 **多维表格结构和所有记录**。模板有 0 笔消费，月报要用到 12 行月份参数。
+3. 给副本起个好认的名字，例如「我的账本」，保存到自己的云盘。
+
+<img src="docs/steps/copy.png" width="420" alt="复制范围示意，选择多维表格结构和所有记录">
+
+**怎么确认复制成功？** 打开自己的副本，点标题下方的「家庭流水」，切换到「月度报表」。等页面加载完，在「近 12 个月」下方看记录数。
+
+- 「家庭流水」显示 **0 条记录** 是正常的。
+- 「月度报表」应显示 **12 条记录**，能看到「本月」「上月」等卡片。刚切换时可能暂时显示 0 条，等几秒再看。
+- 有 12 条却只显示横线？先切到「收支看板」，再切回「月度报表」。月份和金额刷新后就可以了，不用重新复制。
+
+<img src="docs/steps/months.png" width="420" alt="点标题下的表名切换到月度报表，核对近 12 个月共有 12 条记录">
+
+复制成功就[继续第 2 步](#获取授权码)，无需再导入。
+
+安卓飞书的复制流程尚未实测。如果找不到「创建副本」，或重新打开后月报仍是 0 条，请用下面的电脑方法。
+
 ## 电脑建账
 
-### 1. 把模板导入飞书
+### 备用方法 · 导入空白文件
 
 在电脑浏览器打开本页，[下载 FeishuLedger.base](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/FeishuLedger.base)。保留文件后缀，无需双击打开。
 
@@ -38,7 +63,7 @@ iPhone 轻点背面三下，安卓下拉点「截图记账」。手机识别付�
 
 ### 2. 在账本右上角找拼图
 
-用电脑打开刚导入的账本。家人请用自己的飞书账号打开受邀的那一本，确认有管理权限。
+在电脑浏览器登录同一个飞书账号，打开**你复制或导入的那一本**。家人请打开受邀的账本，确认有管理权限。授权码和流水网址都要从同一本取。
 
 点右上角的拼图图标，找 **自定义插件**。
 
@@ -72,7 +97,7 @@ iPhone 轻点背面三下，安卓下拉点「截图记账」。手机识别付�
 
 1. **飞书授权码**　粘贴第 2 步的整段授权码。
 2. **记账人称呼**　只填昵称，例如「小林」，最多 20 个字。可留空，默认用飞书显示名。
-3. **流水表网址**　粘贴第 3 步的完整网址。
+3. **流水表网址**　粘贴第 3 步的「收支明细」完整网址。**不要填公开模板的链接。**
 
 <img src="docs/steps/inputs.png" width="420" alt="按顺序填自己的授权码、可选昵称和完整流水表网址">
 
@@ -186,7 +211,7 @@ iPhone 轻点背面三下，安卓下拉点「截图记账」。手机识别付�
 
 账本所有者在飞书右上角点「分享」，只邀请信任的家人。每人用**自己的授权码和称呼**，共用同一条流水表网址。要让家人自行生成授权码，需要管理权限，这也允许对方修改分享权限。
 
-给朋友分享时，发本教程即可。朋友自己导入空白模板，不要把已填授权码的指令或你的账本链接发出去。
+给朋友分享时，发本教程即可。朋友自行复制空白账本或导入模板，不要把已填授权码的指令或你的账本链接发出去。
 
 ## 常见问题
 
@@ -218,7 +243,7 @@ iPhone 使用系统「从图像提取文本」，安卓使用 APK 自带的 ML K
 
 [可选建账 Skill](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/setup-feishu-ledger.zip) · [校验值](https://github.com/keven-one/feishu-screenshot-ledger/releases/latest/download/SHA256SUMS)
 
-普通用户按图文指南导入即可。需要脚本建账的开发者可以查看[安装 Skill](skills/setup-feishu-ledger/SKILL.md)。导入模板与脚本建账二选一。
+普通用户可按图解复制账本或导入文件。需要脚本建账的开发者可以查看[安装 Skill](skills/setup-feishu-ledger/SKILL.md)。已有账本无需再次建账。
 
 源代码包括 [iPhone 快捷指令](ios/ScreenshotLedger.plist)、[安卓工程](android/)、[模板](template/)、[建账与恢复脚本](skills/setup-feishu-ledger/scripts/create_ledger.py)。详见[构建与测试](docs/development.md)。
 
